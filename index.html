@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CausalDiagnosis episode explorer: the 12 test cases</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; color: #1b1b1b; background: #fff;
+         max-width: 48rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.2; }
+  table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+  th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #d0d0d0; }
+  thead th { border-bottom: 2px solid #1b1b1b; }
+  a { color: #0b57b0; }
+  a:focus-visible { outline: 3px solid #0b57b0; outline-offset: 2px; }
+  code { font-size: 0.85em; overflow-wrap: anywhere; }
+  .note { font-size: 0.9rem; color: #444; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Episode explorer of the 12 test cases</h1>
+  <p>Each page shows one episode of the CausalDiagnosis agent on one test case: the steps on one axis of cycles, what the agent knew and did
+  at every step, the graph of the episode, the sensor readings and the files the agent could see. A test case is one simulated hydraulic
+  machine, sampled from the test set, that starts with one or two faulty parts. The agent reads sensors, names the faults and orders
+  repairs. The ground truth stays hidden on every page. Each page names its test case by the seed that starts it, so test case
+  50 is seed 50.</p>
+  <p>Baseline is the first version of the code, and Optimized holds the speed-ups of the diagnosis server. Both versions play the same
+  12 test cases one at a time on one NVIDIA A100 with the same model and serving settings.</p>
+  <table>
+    <caption class="note">Each page holds its whole episode in one file of 8 MB to 29 MB, so it can take a few seconds to open.</caption>
+    <thead>
+      <tr><th scope="col">Test case</th><th scope="col">Baseline</th><th scope="col">Optimized</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">Test case 50</th><td><a href="explorer/baseline/test_case_50.html" aria-label="Test case 50, Baseline">Baseline</a></td><td><a href="explorer/optimized/test_case_50.html" aria-label="Test case 50, Optimized">Optimized</a></td></tr>
+        <tr><th scope="row">Test case 51</th><td><a href="explorer/baseline/test_case_51.html" aria-label="Test case 51, Baseline">Baseline</a></td><td><a href="explorer/optimized/test_case_51.html" aria-label="Test case 51, Optimized">Optimized</a></td></tr>
+        <tr><th scope="row">Test case 56</th><td><a href="explorer/baseline/test_case_56.html" aria-label="Test case 56, Baseline">Baseline</a></td><td><a href="explorer/optimized/test_case_56.html" aria-label="Test case 56, Optimized">Optimized</a></td></tr>
+        <tr><th scope="row">Test case 57</th><td><a href="explorer/baseline/test_case_57.html" aria-label="Test case 57, Baseline">Baseline</a></td><td><a href="explorer/optimized/test_case_57.html" aria-label="Test case 57, Optimized">Optimized</a></td></tr>
+        <tr><th scope="row">Test case 59</th><td><a href="explorer/baseline/test_case_59.html" aria-label="Test case 59, Baseline">Baseline</a></td><td><a href="explorer/optimized/test_case_59.html" aria-label="Test case 59, Optimized">Optimized</a></td></tr>
+        <tr><th scope="row">Test case 68</th><td><a href="explorer/baseline/test_case_68.html" aria-label="Test case 68, Baseline">Baseline</a></td><td><a href="explorer/optimized/test_case_68.html" aria-label="Test case 68, Optimized">Optimized</a></td></tr>
+        <tr><th scope="row">Test case 70</th><td><a href="explorer/baseline/test_case_70.html" aria-label="Test case 70, Baseline">Baseline</a></td><td><a href="explorer/optimized/test_case_70.html" aria-label="Test case 70, Optimized">Optimized</a></td></tr>
+        <tr><th scope="row">Test case 71</th><td><a href="explorer/baseline/test_case_71.html" aria-label="Test case 71, Baseline">Baseline</a></td><td><a href="explorer/optimized/test_case_71.html" aria-label="Test case 71, Optimized">Optimized</a></td></tr>
+        <tr><th scope="row">Test case 76</th><td><a href="explorer/baseline/test_case_76.html" aria-label="Test case 76, Baseline">Baseline</a></td><td><a href="explorer/optimized/test_case_76.html" aria-label="Test case 76, Optimized">Optimized</a></td></tr>
+        <tr><th scope="row">Test case 77</th><td><a href="explorer/baseline/test_case_77.html" aria-label="Test case 77, Baseline">Baseline</a></td><td><a href="explorer/optimized/test_case_77.html" aria-label="Test case 77, Optimized">Optimized</a></td></tr>
+        <tr><th scope="row">Test case 85</th><td><a href="explorer/baseline/test_case_85.html" aria-label="Test case 85, Baseline">Baseline</a></td><td><a href="explorer/optimized/test_case_85.html" aria-label="Test case 85, Optimized">Optimized</a></td></tr>
+        <tr><th scope="row">Test case 89</th><td><a href="explorer/baseline/test_case_89.html" aria-label="Test case 89, Baseline">Baseline</a></td><td><a href="explorer/optimized/test_case_89.html" aria-label="Test case 89, Optimized">Optimized</a></td></tr>
+    </tbody>
+  </table>
+  <p class="note">The pages come from the run folders <code>deterioration_causal_granite-3_3-8b-instruct_20261216-041926</code> (Baseline) and <code>deterioration_causal_granite-3_3-8b-instruct_20261216-024354</code> (Optimized) and were written by
+  <code>python -m CausalDiagnosis episode_viewer explorer export</code>, which shortens machine paths and leaves out the ground truth.
+  The code, the results and the report are in the repository <a href="https://github.com/Edward-H26/CausalDiagnosis-HPML">github.com/Edward-H26/CausalDiagnosis-HPML</a>.</p>
+  <p class="note">The sensor readings are derived from the UCI dataset 447, Condition monitoring of hydraulic systems, Helwig et al. (2015), <a href="https://doi.org/10.24432/C5CW21">https://doi.org/10.24432/C5CW21</a>, licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</main>
+</body>
+</html>
