@@ -1,0 +1,416 @@
+{
+ "what": "Per-call spans of test case 68 in the Baseline and the Optimized version, the blocks of the profiler slide. Each span is one server start, one language model call or one diagnosis server call, in seconds from the start of the episode as the agent observed it. The time between spans is agent steps and other tools.",
+ "case": 68,
+ "kinds": {
+  "diagnosis": "diagnosis server call (CPU)",
+  "model": "language model call (GPU)",
+  "server_start": "server start"
+ },
+ "versions": [
+  {
+   "version": "Baseline",
+   "episode_seconds": 289.7,
+   "spans": [
+    {
+     "start": 0.2973,
+     "end": 5.5769,
+     "kind": "server_start",
+     "server": "iot",
+     "tool": ""
+    },
+    {
+     "start": 5.6491,
+     "end": 10.9678,
+     "kind": "server_start",
+     "server": "fmsr",
+     "tool": ""
+    },
+    {
+     "start": 11.0389,
+     "end": 16.3405,
+     "kind": "server_start",
+     "server": "wo",
+     "tool": ""
+    },
+    {
+     "start": 16.4147,
+     "end": 21.68,
+     "kind": "server_start",
+     "server": "task",
+     "tool": ""
+    },
+    {
+     "start": 21.7672,
+     "end": 25.5371,
+     "kind": "server_start",
+     "server": "causal_diagnosis",
+     "tool": ""
+    },
+    {
+     "start": 25.6043,
+     "end": 34.1387,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 35.1213,
+     "end": 42.4984,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 42.5,
+     "end": 49.0443,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "rank_root_causes"
+    },
+    {
+     "start": 49.0475,
+     "end": 56.101,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 56.1565,
+     "end": 63.6772,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 64.2302,
+     "end": 71.4322,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "rank_root_causes"
+    },
+    {
+     "start": 71.5944,
+     "end": 81.1394,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 81.5702,
+     "end": 90.4767,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "rank_root_causes"
+    },
+    {
+     "start": 90.8142,
+     "end": 94.6142,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "estimate_intervention_effect"
+    },
+    {
+     "start": 94.7756,
+     "end": 104.377,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 104.8223,
+     "end": 115.4795,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "rank_root_causes"
+    },
+    {
+     "start": 115.8147,
+     "end": 120.6873,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "estimate_intervention_effect"
+    },
+    {
+     "start": 120.8513,
+     "end": 129.9179,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 129.9864,
+     "end": 159.0949,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "rank_root_causes"
+    },
+    {
+     "start": 159.4459,
+     "end": 165.1682,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "estimate_intervention_effect"
+    },
+    {
+     "start": 165.3442,
+     "end": 190.7412,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 190.8176,
+     "end": 220.9966,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "rank_root_causes"
+    },
+    {
+     "start": 221.36,
+     "end": 228.2388,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "estimate_intervention_effect"
+    },
+    {
+     "start": 228.4218,
+     "end": 235.5793,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 235.6571,
+     "end": 266.5582,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "rank_root_causes"
+    },
+    {
+     "start": 266.9419,
+     "end": 279.7527,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 280.014,
+     "end": 287.5147,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    }
+   ],
+   "seconds_by_kind": {
+    "server_start": 24.935,
+    "model": 111.565,
+    "diagnosis": 144.772
+   }
+  },
+  {
+   "version": "Optimized",
+   "episode_seconds": 184.9,
+   "spans": [
+    {
+     "start": 0.2817,
+     "end": 5.58,
+     "kind": "server_start",
+     "server": "iot",
+     "tool": ""
+    },
+    {
+     "start": 5.6541,
+     "end": 10.8864,
+     "kind": "server_start",
+     "server": "fmsr",
+     "tool": ""
+    },
+    {
+     "start": 10.9562,
+     "end": 16.1461,
+     "kind": "server_start",
+     "server": "wo",
+     "tool": ""
+    },
+    {
+     "start": 16.2189,
+     "end": 21.4068,
+     "kind": "server_start",
+     "server": "task",
+     "tool": ""
+    },
+    {
+     "start": 21.4925,
+     "end": 25.2387,
+     "kind": "server_start",
+     "server": "causal_diagnosis",
+     "tool": ""
+    },
+    {
+     "start": 25.3072,
+     "end": 33.8274,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 34.8482,
+     "end": 42.2247,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 42.2261,
+     "end": 45.8847,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "rank_root_causes"
+    },
+    {
+     "start": 45.8877,
+     "end": 52.9328,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 52.987,
+     "end": 60.5061,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 61.0723,
+     "end": 63.7396,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "rank_root_causes"
+    },
+    {
+     "start": 63.9012,
+     "end": 73.4565,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 73.8951,
+     "end": 76.1963,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "rank_root_causes"
+    },
+    {
+     "start": 76.5427,
+     "end": 77.2312,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "estimate_intervention_effect"
+    },
+    {
+     "start": 77.3957,
+     "end": 86.9981,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 87.4545,
+     "end": 90.1558,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "rank_root_causes"
+    },
+    {
+     "start": 90.5005,
+     "end": 91.2971,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "estimate_intervention_effect"
+    },
+    {
+     "start": 91.4696,
+     "end": 100.5625,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 100.6289,
+     "end": 108.919,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "rank_root_causes"
+    },
+    {
+     "start": 109.2742,
+     "end": 110.1136,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "estimate_intervention_effect"
+    },
+    {
+     "start": 110.2949,
+     "end": 135.6763,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 135.7547,
+     "end": 144.5884,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "rank_root_causes"
+    },
+    {
+     "start": 144.958,
+     "end": 145.7948,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "estimate_intervention_effect"
+    },
+    {
+     "start": 145.9794,
+     "end": 153.1602,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 153.2376,
+     "end": 161.7807,
+     "kind": "diagnosis",
+     "server": "causal_diagnosis",
+     "tool": "rank_root_causes"
+    },
+    {
+     "start": 162.1681,
+     "end": 174.9769,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    },
+    {
+     "start": 175.2397,
+     "end": 182.7391,
+     "kind": "model",
+     "server": "",
+     "tool": ""
+    }
+   ],
+   "seconds_by_kind": {
+    "server_start": 24.655,
+    "model": 111.582,
+    "diagnosis": 40.157
+   }
+  }
+ ],
+ "marked": {
+  "version": "Baseline",
+  "span": 24,
+  "why": "the longest diagnosis server call of the Baseline, outlined in red on the slide"
+ }
+}

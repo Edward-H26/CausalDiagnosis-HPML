@@ -1,0 +1,2 @@
+# The root .gitignore ignores every folder named traces; the trace files of the README are part of the results.
+!traces/
