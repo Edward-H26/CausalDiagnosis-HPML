@@ -1,0 +1,5 @@
+setting,threads,run_1_s,run_2_s
+"baseline, one worker",1,217.53,215.58
+worker pool,2,205.66,210.93
+worker pool,4,198.91,203.83
+worker pool,8,200.85,199.18

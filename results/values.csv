@@ -1,0 +1,74 @@
+name,value,shown,unit,description,source
+SRV_B,216.8,217,s,mean seconds of a baseline episode in the diagnosis server,"baseline_episodes.csv, mean of diagnosis_server_s"
+LLM_B,186,186,s,mean seconds of a baseline episode in the language model,"baseline_episodes.csv, mean of model_s"
+START_B,22.4,22,s,mean seconds of a baseline episode spent starting the servers,"baseline_episodes.csv, mean of server_starts_s"
+OTHER_B,10.6,11,s,mean seconds of a baseline episode outside the three stages above,"baseline_episodes.csv, mean of other_s"
+EP_B,435.8,436,s,"mean seconds of a baseline episode, the sum of its four stages",SRV_B + LLM_B + START_B + OTHER_B
+SHARE_B,49.747590637907294,50,percent,percent of a baseline episode in the diagnosis server,SRV_B / EP_B * 100
+LLM_SHARE_B,42.68012849931161,43,percent,percent of a baseline episode in the language model,LLM_B / EP_B * 100
+N_EP,12,12,count,episodes of the baseline profile,"baseline_episodes.csv, rows"
+EP_MIN_B,158.1,158,s,shortest baseline episode,"baseline_episodes.csv, smallest total_s"
+EP_MAX_B,830.1,830,s,longest baseline episode,"baseline_episodes.csv, largest total_s"
+P1_B,9.1,9.1,s,"mean seconds per episode in the diagnosis server, preset base","baseline_by_configuration.csv, mean of diagnosis_server_s of base"
+P2_B,4.9,4.9,s,"mean seconds per episode in the diagnosis server, preset priced","baseline_by_configuration.csv, mean of diagnosis_server_s of priced"
+P3_B,22.2,22,s,"mean seconds per episode in the diagnosis server, preset real_time","baseline_by_configuration.csv, mean of diagnosis_server_s of real_time"
+P4_B,24.6,25,s,"mean seconds per episode in the diagnosis server, preset advanced_real_time","baseline_by_configuration.csv, mean of diagnosis_server_s of advanced_real_time"
+P5_B,22.2,22,s,"mean seconds per episode in the diagnosis server, preset repair_rules","baseline_by_configuration.csv, mean of diagnosis_server_s of repair_rules"
+P6_B,216.8,217,s,"mean seconds per episode in the diagnosis server, preset deterioration","baseline_by_configuration.csv, mean of diagnosis_server_s of deterioration"
+CALL1_B,3.6166666666666667,4,s,mean seconds of the first call to the diagnosis server in a baseline episode,"baseline_server_calls.csv, mean of call 1 of each seed"
+CALLN_B,23.584166666666665,24,s,mean seconds of the last call to the diagnosis server in a baseline episode,"baseline_server_calls.csv, mean of the last call of each seed"
+N_SCRIPTED,12,12,count,scripted episodes with deterioration,"server_timing_episodes.csv, rows"
+SRV12_B,233.5,234,s,"diagnosis server seconds, total of the scripted episodes with deterioration, baseline, mean of two runs","server_timing_episodes.csv, mean of the column sums of baseline_run_1_s and baseline_run_2_s"
+SRV12_O,66.9,67,s,"the same, optimized server","server_timing_episodes.csv, mean of the column sums of optimized_run_1_s and optimized_run_2_s"
+GB_B,545.8,546,GB,"gigabytes of arrays that the filter copies in the 12 scripted episodes with deterioration, baseline","a count of the copied array bytes, one run of each server on the same episodes"
+GB_O,58,58,GB,"the same, optimized server","a count of the copied array bytes, one run of each server on the same episodes"
+NW_B,135.1,135,s,"diagnosis server seconds, total of the scripted episodes without deterioration, baseline, mean of two runs","server_timing_runs.csv, mean of server_s of the two baseline runs without deterioration"
+NW_O,95.5,96,s,"the same, optimized server","server_timing_runs.csv, mean of server_s of the two optimized runs without deterioration"
+SRV12_X,3.4902840059790727,3.5,times,server speedup with deterioration,SRV12_B / SRV12_O
+GB_X,9.410344827586206,9.4,times,times fewer array bytes copied,GB_B / GB_O
+NW_X,1.4146596858638742,1.4,times,server speedup without deterioration,NW_B / NW_O
+N_NOWEAR,5,5,count,scripted episodes without deterioration,"server_timing_runs.csv, episodes of the runs without deterioration (the compared prediction files less the 12 with deterioration, one per episode)"
+EPX_1,3.7334054210361405,,times,"server speedup of scripted episode 1 with deterioration, longest baseline first","server_timing_episodes.csv, speedup of episode 1"
+EPX_2,3.367759202913214,,times,"server speedup of scripted episode 2 with deterioration, longest baseline first","server_timing_episodes.csv, speedup of episode 2"
+EPX_3,3.643273822626917,,times,"server speedup of scripted episode 3 with deterioration, longest baseline first","server_timing_episodes.csv, speedup of episode 3"
+EPX_4,3.559196320334781,,times,"server speedup of scripted episode 4 with deterioration, longest baseline first","server_timing_episodes.csv, speedup of episode 4"
+EPX_5,3.36049303548708,,times,"server speedup of scripted episode 5 with deterioration, longest baseline first","server_timing_episodes.csv, speedup of episode 5"
+EPX_6,3.5318220048772195,,times,"server speedup of scripted episode 6 with deterioration, longest baseline first","server_timing_episodes.csv, speedup of episode 6"
+EPX_7,2.827705989595906,,times,"server speedup of scripted episode 7 with deterioration, longest baseline first","server_timing_episodes.csv, speedup of episode 7"
+EPX_8,4.055284306403993,,times,"server speedup of scripted episode 8 with deterioration, longest baseline first","server_timing_episodes.csv, speedup of episode 8"
+EPX_9,4.083257111848538,,times,"server speedup of scripted episode 9 with deterioration, longest baseline first","server_timing_episodes.csv, speedup of episode 9"
+EPX_10,3.9186149763653395,,times,"server speedup of scripted episode 10 with deterioration, longest baseline first","server_timing_episodes.csv, speedup of episode 10"
+EPX_11,4.168335724538208,,times,"server speedup of scripted episode 11 with deterioration, longest baseline first","server_timing_episodes.csv, speedup of episode 11"
+EPX_12,1.552517114087934,,times,"server speedup of scripted episode 12 with deterioration, longest baseline first","server_timing_episodes.csv, speedup of episode 12"
+OUT_ANS,183,183,count,"answers of the diagnosis server compared byte for byte between the baseline and the optimized server, none differs",byte comparison of every answer of the timed episodes
+OUT_PRED,17,17,count,"prediction files compared byte for byte, none differs",byte comparison of every prediction file of the timed episodes
+OUT_ALL,200,200,count,"outputs compared byte for byte, none differs",OUT_ANS + OUT_PRED
+IBM_REQ_MIN,3.5714285714285716,3.6,ratio,fewest model requests per tool call of the two agents released with AssetOpsBench,"requests_per_tool_call.csv, smallest model_requests_per_tool_call of plan_execute and agent_as_tool"
+IBM_REQ_MAX,5.165137614678899,5.2,ratio,most model requests per tool call of the two agents released with AssetOpsBench,"requests_per_tool_call.csv, largest model_requests_per_tool_call of plan_execute and agent_as_tool"
+OURS_REQ_MIN,0.4633663366336634,0.5,ratio,fewest model requests per tool call of the CausalDiagnosis agent,"requests_per_tool_call.csv, smallest model_requests_per_tool_call of causal"
+OURS_REQ_MAX,1.4318181818181819,1.4,ratio,most model requests per tool call of the CausalDiagnosis agent,"requests_per_tool_call.csv, largest model_requests_per_tool_call of causal"
+SPEC_TPS,219,,count,tokens per second with n-gram speculative decoding,100 recorded requests of the CausalDiagnosis agent replayed on SGLang with and without n-gram speculative decoding
+PLAIN_TPS,66,,count,tokens per second of the plain server,the same replay
+SPEC_N,100,100,count,replayed requests,the same replay
+SPEC_SAME,59,,count,replies the same with and without speculative decoding,the same replay
+SPEC_X,3.3181818181818183,3.3,times,tokens per second with speculative decoding over the plain server,SPEC_TPS / PLAIN_TPS
+SPEC_DIFF,41,41,count,replies that differ with speculative decoding,SPEC_N - SPEC_SAME
+EST_SRV,62.115289079229136,,s,server seconds of a baseline episode divided by the server speedup,SRV_B / SRV12_X
+EST_EP,281.1152890792291,281,s,"seconds of a baseline episode with the faster server, from the server speedup",EP_B - SRV_B + EST_SRV
+JUDGE_CALLS,5,5,count,judge calls per episode in the protocol of AssetOpsBench,"CausalDiagnosis/frameworks/AssetOpsBench/LLM_Judges/episode_judge.py, PROTOCOLS[""paper""]"
+JUDGE_TEMP,0.3,0.3,ratio,sampling temperature of each judge call,"CausalDiagnosis/frameworks/AssetOpsBench/LLM_Judges/episode_judge.py, PROTOCOLS[""paper""]"
+ASYNC_MAX_S,0.95076,0.95,s,"most seconds that asynchronous MCP can save on average per episode: the mean first ranking over the episodes, the larger of two repeats, and only when a ranking falls in the same turn as the orientation request of the model","async_first_ranking.csv, largest first_ranking_s"
+CORES_CPUS,8,8,count,cores of the cluster node of the several-cores timing,the cores that the job of the several-cores timing asked for
+CORES_THR_LO_S,201.37,,s,"diagnosis server seconds of the 12 episodes with that setting, timed on the cores of a cluster node on an earlier tree, mean of two runs","several_cores_timing.csv, mean of run_1_s and run_2_s"
+CORES_THR_HI_S,200.015,,s,"diagnosis server seconds of the 12 episodes with that setting, timed on the cores of a cluster node on an earlier tree, mean of two runs","several_cores_timing.csv, mean of run_1_s and run_2_s"
+CORES_BASE_S,216.555,,s,"diagnosis server seconds of the 12 episodes with one worker, timed on the cores of a cluster node on an earlier tree, mean of two runs","several_cores_timing.csv, mean of the baseline row"
+CORES_N,12,,count,episodes of the several-cores timing,"several_cores_timing.csv, episodes of each run"
+CORES_S_4T,1.2654166666666669,1.3,s,seconds that the worker pool saves on average per episode with the slower of its two fastest settings,(CORES_BASE_S - CORES_THR_LO_S) / CORES_N
+CORES_S_8T,1.378333333333335,1.4,s,seconds that the worker pool saves on average per episode with the faster of its two fastest settings,(CORES_BASE_S - CORES_THR_HI_S) / CORES_N
+WALKS_TOTAL_S,4.36,,s,"most seconds that one repair plan per core saves over the 12 episodes, at any core count",a meter of the walks of the repair plans in a replay of the 12 episodes on one worker
+WALKS_N,12,,count,episodes of the meter of the plan walks,the same meter
+WALKS_MAX_S,0.36333333333333334,0.4,s,most seconds that one repair plan per core saves on average per episode,WALKS_TOTAL_S / WALKS_N
+EPX_MAX,4.168335724538208,4.2,times,largest server speedup of a scripted episode with deterioration,max of EPX_1 to EPX_12
+EPX_MIN,1.552517114087934,1.6,times,smallest server speedup of a scripted episode with deterioration,min of EPX_1 to EPX_12
+RUN2_SHORTER_MIN,10.339943342776202,10,percent,"smallest percent by which the second run of a server is shorter than its first, scripted episodes with deterioration","server_timing_runs.csv, (first server_s - second server_s) / first server_s of each server"
+RUN2_SHORTER_MAX,15.739644970414203,16,percent,"largest percent by which the second run of a server is shorter than its first, scripted episodes with deterioration","server_timing_runs.csv, (first server_s - second server_s) / first server_s of each server"

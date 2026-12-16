@@ -1,0 +1,13 @@
+preset,agent,causal_diagnosis_mcp,episodes,model_requests,tool_calls,model_requests_per_tool_call,input_tokens_per_tool_call,seconds_per_tool_call
+base,agent_as_tool,without,10,968,242,4.0,22846.4,9.406
+base,agent_as_tool,with,10,618,120,5.15,30595.6,13.364
+base,causal,without,10,189,132,1.4318,20474.7,12.523
+base,causal,with,10,102,161,0.6335,7377.1,6.971
+base,plan_execute,without,10,563,109,5.1651,19166.7,17.379
+base,plan_execute,with,10,637,168,3.7917,18089.0,11.068
+real_time,agent_as_tool,without,10,773,171,4.5205,25958.0,7.348
+real_time,agent_as_tool,with,10,969,200,4.845,58841.4,11.016
+real_time,causal,without,10,234,505,0.4634,9030.8,3.676
+real_time,causal,with,10,214,459,0.4662,8053.9,3.99
+real_time,plan_execute,without,10,519,116,4.4741,17932.9,9.892
+real_time,plan_execute,with,10,400,112,3.5714,14545.2,7.591

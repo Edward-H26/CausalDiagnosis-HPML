@@ -1,0 +1,2 @@
+# The pinned versions used for the reported results live in one file, CausalDiagnosis/requirements.txt.
+-r CausalDiagnosis/requirements.txt

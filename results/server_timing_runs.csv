@@ -1,0 +1,9 @@
+setting,position,server,episodes,server_s
+deterioration,1,baseline,12,253.5
+deterioration,2,optimized,12,70.6
+deterioration,5,optimized,12,63.3
+deterioration,6,baseline,12,213.6
+no deterioration,1,baseline,5,134.9
+no deterioration,2,optimized,5,96.8
+no deterioration,3,optimized,5,94.2
+no deterioration,4,baseline,5,135.3
