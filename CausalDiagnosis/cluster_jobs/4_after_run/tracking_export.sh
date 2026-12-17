@@ -2,7 +2,7 @@
 # Sends finished run folders, the grid folder of a job or the checkpoint folder of a training to Weights and Biases, in the
 # login shell after the job, where the person's key stays: no compute node holds it, and no job sends anything while it plays.
 # It reads from env.sh WANDB_BASE_URL, the address of the service's API on which the account lives, WANDB_ENTITY, the team or
-# user on the service, WANDB_PROJECT, the project of the runs of record and the only one that is ever opened, and
+# user on the service, WANDB_PROJECT, the project of the runs of record, and
 # WANDB_PROJECT_DEVELOPMENT, the project of every other run. It runs the command with the Python of the lock of this tree and
 # starts the client through the uv of UV_BIN with the one version of the client that
 # CausalDiagnosis/performance/tracking_client.py pins, the cache of uv under ROOT, since the home filesystem has a small quota.

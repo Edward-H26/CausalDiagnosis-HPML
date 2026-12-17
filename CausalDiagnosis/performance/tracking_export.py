@@ -12,7 +12,7 @@ the roles that the file of roles (--roles) gives it; per training folder the con
 loss from the trainer's own state file. Every name the payload holds stands in the allow-list below, a column of the verifier of
 scores.csv by the class that run_folder_layout.py gives it beside the writer, and nothing of the hidden folder of an episode, no
 prompt or reply, no private file, no path and no job id is read into it. Each tracked run goes to the project of its own kind, a
-run of record to the project of record, the only one that is ever opened, and any other run to the project of the development
+run of record to the project of record and any other run to the project of the development
 runs, the kind of a run read from its own ledger. The dry run prints the payload whole, with the address of the service, the team
 or user and the project of every tracked run, and sends nothing; so does a shell that declares no address or no team or user, or
 that names one project for both kinds, and a run whose project is not named is printed and kept back. Otherwise the payload goes
@@ -47,8 +47,8 @@ RECORD = "record"  # the kind of a run of record, as RUN_KIND names it; every ot
 RUN, GRID_FOLDER, TRAINING = "run", "grid", "training"  # the kinds of a folder of the command
 EPISODES = "episodes"  # the job type of the tracked run of a run folder, beside TRAINING for a training folder
 ENTITY = "WANDB_ENTITY"  # the variable that names the team or user on the service, which the tree never names
-# the variable that names the project of each kind of run: the project of record, the only one that is ever opened, and the
-# project of the development runs, so that no development value reaches a project that is opened
+# the variable that names the project of each kind of run: the project of record and the
+# project of the development runs, so that no development value reaches the project of record
 PROJECTS = {RECORD: "WANDB_PROJECT", STAMP: "WANDB_PROJECT_DEVELOPMENT"}
 # the variable that declares the address of the service's API, the client's own name for it: the export sends to no address that
 # the person did not declare, and the tree names none

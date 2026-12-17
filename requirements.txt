@@ -1,2 +1,10 @@
 # The pinned versions used for the reported results live in one file, CausalDiagnosis/requirements.txt.
 -r CausalDiagnosis/requirements.txt
+# the figures of scripts/rebuild_results.py
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+pillow==11.3.0
+pyparsing==3.3.4

@@ -1,10 +1,10 @@
 {
- "what": "Per-call spans of test case 68 in the Baseline and the Optimized version, the blocks of the profiler slide. Each span is one server start, one language model call or one diagnosis server call, in seconds from the start of the episode as the agent observed it. The time between spans is agent steps and other tools.",
+ "what": "Per-call spans of test case 68 in the Baseline and the Optimized version. Each span is the start of one tool server, one language model call, or one call to the CausalDiagnosis MCP, in seconds from the start of the episode as the agent observed it. The time between spans is the agent's own steps and other tools.",
  "case": 68,
  "kinds": {
-  "diagnosis": "diagnosis server call (CPU)",
-  "model": "language model call (GPU)",
-  "server_start": "server start"
+  "diagnosis": "CausalDiagnosis MCP (CPU)",
+  "model": "Language model (GPU)",
+  "server_start": "Tool server start"
  },
  "versions": [
   {
@@ -411,6 +411,6 @@
  "marked": {
   "version": "Baseline",
   "span": 24,
-  "why": "the longest diagnosis server call of the Baseline, outlined in red on the slide"
+  "why": "the longest call to the CausalDiagnosis MCP in the Baseline"
  }
 }

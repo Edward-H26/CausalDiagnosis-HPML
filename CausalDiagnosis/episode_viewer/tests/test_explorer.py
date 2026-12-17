@@ -1125,7 +1125,7 @@ def test_plain_sentences_are_true_for_every_episode(played, serve, tmp_path):
             total = k.get("charged_seconds") or 0
             on_tokens = f["clock"] == "generated_tokens"
             said = (f"The clock counted {js(total)} of thinking for the {plural(k.get('charged_tokens') or 0, 'token')} the model generated up to the last step. "
-                    "It counts tokens, not wall-clock time, so the time the model took to generate them, server starts, tool service and failed model requests did not count, "
+                    "It counts tokens, not wall-clock time, so the time the model took to generate them, server starts, tool service, and failed model requests did not count, "
                     "and neither did tokens generated after the last step.") if on_tokens else \
                 (f"The clock counted {js(total)} of thinking. {js((credited.get('starts') or 0) + (credited.get('calls') or 0))} of server starts and tool service did not count, and {js(k.get('failed_model_seconds'))} of failed model requests did not count."
                  if k.get("outside_seconds") is None else
@@ -1253,6 +1253,72 @@ def test_record_panel_values_wrap_by_words(played, serve, tmp_path):
     assert not broken, broken
     # the case of the rule: records of a second level drawn in the panel
     assert sum(row["nested"] for rows in pages.values() for row in rows.values() if row) > 0
+
+
+RIG_SCRIPT = r"""
+import json, sys
+from playwright.sync_api import sync_playwright
+urls = json.loads(open(sys.argv[1]).read())
+NAMES = '''() => { for (const c of ep().calls) { const r = c.answer && c.answer.result;
+  if (r && Array.isArray(r.failure_modes) && r.failure_modes.every((m) => m.code)) c.answer.result = { asset_class: r.component, failure_modes: r.failure_modes.map((m) => m.code) }; } render(); }'''
+DOTS = "() => [...document.querySelectorAll('#graph-host .g-node')].map((g) => g.dataset.id)"
+out, errors = {}, []
+with sync_playwright() as p:
+    try:
+        b = p.chromium.launch()
+    except Exception:  # the browser this playwright bundles is not installed: the Chrome of the machine
+        b = p.chromium.launch(channel="chrome")
+    for name, url in urls.items():
+        for form in ("records", "names"):
+            pg = b.new_page(viewport={"width": 1440, "height": 900})
+            pg.on("pageerror", lambda e, at=f"{name}, {form}": errors.append(f"{at}: {e}"))
+            pg.goto(url); pg.wait_for_selector(".step-title")
+            if form == "names":
+                pg.evaluate(NAMES)
+            pg.click("#tab-graph"); pg.click(".graph-tools button:has-text('How the rig is built')")
+            rows = []
+            for step in range(1, pg.evaluate("() => ep().calls.length") + 1):
+                pg.evaluate("(s) => go(epHash('graph', s))", step)
+                pg.wait_for_function("(s) => new RegExp('Step ' + s + ' of').test((document.querySelector('.step-title') || {}).textContent)", arg=step)
+                rows.append(pg.evaluate(DOTS))
+            parts = {}
+            for mode in (d for d in rows[-1] if d.startswith("mode/")):
+                pg.locator(f'#graph-host .g-node[data-id="{mode}"]').press("Enter")
+                parts[mode] = pg.inner_text("#graph-inspector")
+            out[f"{name}, {form}"] = {"steps": rows, "parts": parts}
+            pg.close()
+    b.close()
+print(json.dumps({"pages": out, "errors": errors}))
+"""
+
+
+def test_the_graph_of_the_rig_draws_on_every_step(played, serve, tmp_path):
+    """The graph of how the rig is built draws its parts, its sensors, and the failure modes known by a step on every step of every
+    played fixture. The task server of the fixtures gives a failure mode as a record, and the server of AssetOpsBench gives a list of
+    names: both draw the same modes, each with its part."""
+    python = browser_python()
+    if python is None:
+        pytest.skip("needs playwright with a browser, in this interpreter or the one EXPLORER_BROWSER_PYTHON names")
+    runs, episodes, _ = played
+    address = serve(runs, hidden=False)
+    urls = {name: "http://%s:%d" % address + page_path(episode) for name, episode in episodes.items()}
+    (tmp_path / "urls.json").write_text(json.dumps(urls))
+    script = tmp_path / "rig.py"
+    script.write_text(RIG_SCRIPT)
+    done = subprocess.run([python, str(script), str(tmp_path / "urls.json")], capture_output=True, text=True, timeout=600)
+    assert done.returncode == 0, done.stderr[-2000:]
+    result = json.loads(done.stdout.strip().splitlines()[-1])
+    assert not result["errors"], result["errors"][:5]
+    pages = result["pages"]
+    for name, episode in episodes.items():
+        records, names = pages[f"{name}, records"], pages[f"{name}, names"]
+        assert all(any(dot.startswith("comp/") for dot in dots) and any(dot.startswith("ch/") for dot in dots) for dots in records["steps"]), name
+        assert [set(dots) for dots in names["steps"]] == [set(dots) for dots in records["steps"]], name
+        for mode, record in records["parts"].items():
+            part = re.search(r"^part\s+(.+)$", record, re.M)[1]
+            assert re.search(r"^part\s+(.+)$", names["parts"][mode], re.M)[1] == part, (name, mode)
+    # the case of the rule: failure modes that the agent asked for
+    assert any(page["parts"] for page in pages.values())
 
 
 
@@ -1834,8 +1900,8 @@ def test_the_default_view_holds_the_step_panel_and_the_steps_tab_moves_by_step(p
     on every step that charged thinking, the card of what it did marks a step that followed or went against the advice, the card
     of what came back reads a ranking as a table by part with no raw tuple, the verdict badge beside the summary shows the
     verifier's verdict only with the ground truth shown, and the record panel saves the records of the step it shows. The Steps
-    tab lists every step once in order under the phases of the rule, with the cycle each step ran at and a mark exactly on the
-    steps that went against the advice, keeps the current step in view, and its Raw face and Download give the step's records. An
+    tab lists every step once in order under the phases of the rule, with the cycle each step ran at, its seconds, and a mark exactly
+    on the steps that went against the advice, keeps the current step in view, and its Raw face and Download give the step's records. An
     exported page works the same, and the header names the seed, the player and the setting in words and keeps the folders and ids
     on a line of their own."""
     python = browser_python()
@@ -1895,7 +1961,7 @@ def test_the_default_view_holds_the_step_panel_and_the_steps_tab_moves_by_step(p
         marks = {k: dev for _p, items in page["list"] for k, dev, _cyc in items}
         assert marks == {c["n"]: c["follow"] == "deviated" for c in e["calls"]}, (name, marks)
         cycles = {k: cyc for _p, items in page["list"] for k, _dev, cyc in items}
-        assert cycles == {c["n"]: f"cycle {c['cycle']}" for c in e["calls"]}, (name, cycles)
+        assert cycles == {c["n"]: f"cycle {c['cycle']}" + (f", {stopwatch(c)}" if stopwatch(c) else "") for c in e["calls"]}, (name, cycles)
         assert not any(page["cards_tuple"].values()) and page["raw"] >= 1 and page["in_view"], (name, page["raw"], page["in_view"])
         filename, record = page["download"]
         assert filename == f"{episode.parent.name}__{episode.name}__step-1.json" and record["trajectory.json"]["tool"] == trajectory[0]["tool"], (name, filename)
@@ -2591,6 +2657,139 @@ def test_the_page_saves_the_raw_json_and_each_file(played, serve, tmp_path):
     assert small[1] == {"button": [], "closed": 0, "clamped": 0}, small
     assert big[0]["button"] == ["Show all"] and big[0]["closed"] > 0 and big[0]["clamped"] == 1, big
     assert big[1] == {"button": ["Show less"], "closed": 0, "clamped": 0}, big
+
+
+HEADER_SCRIPT = r'''
+import json, sys
+from playwright.sync_api import sync_playwright
+cases = json.load(open(sys.argv[1]))
+out, errors = {}, []
+with sync_playwright() as p:
+    try:
+        b = p.chromium.launch()
+    except Exception:  # the browser this playwright bundles is not installed: the Chrome of the machine
+        b = p.chromium.launch(channel="chrome")
+    for case, url in cases.items():
+        pg = b.new_page(viewport={"width": 390, "height": 900})
+        pg.on("pageerror", lambda e, case=case: errors.append(f"{case}: {e}"))
+        pg.goto(url)
+        pg.locator("#foot", has_text="Data read on").wait_for()  # the served page forbids eval, so no wait_for_function
+        out[case] = {"name": pg.inner_text(".brand-name"), "note": pg.inner_text(".brand-note"), "title": pg.title(), "foot": pg.inner_text("#foot"),
+                     "wide": pg.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")}
+        pg.close()
+    b.close()
+print(json.dumps({"pages": out, "errors": errors}))
+'''
+
+
+def test_the_header_says_what_the_page_holds_and_names_the_label_of_an_exported_page(played, serve, tmp_path):
+    """A page served or written without the hidden option says in its header that it holds no ground truth, and only a page with
+    the hidden option says that it can show the ground truth, so a page that is passed on never claims a ground truth it does not
+    hold; its footer speaks of loading the ground truth only then. An exported page given --label names that label in its header
+    and its title, as a shared page names the version of the code that played the run, at the narrowest width without a sideways
+    scroll; a page without a label keeps the plain name."""
+    python = browser_python()
+    if python is None:
+        pytest.skip("needs playwright with a browser, in this interpreter or the one EXPLORER_BROWSER_PYTHON names")
+    runs, episodes, _ = played
+    episode = episodes["bench_priced"]
+    label = "a label of any length, with words that wrap on a narrow screen"
+    cases = {"served": "http://%s:%d" % serve(runs, hidden=False) + page_path(episode),
+             "served_hidden": "http://%s:%d" % serve(runs, hidden=True) + page_path(episode),
+             "export": cli.export(episode, tmp_path / "export.html").as_uri(),
+             "export_hidden": cli.export(episode, tmp_path / "export_hidden.html", hidden=True).as_uri(),
+             "export_label": cli.export(episode, tmp_path / "export_label.html", label=label).as_uri()}
+    (tmp_path / "cases.json").write_text(json.dumps(cases))
+    script = tmp_path / "header.py"
+    script.write_text(HEADER_SCRIPT)
+    done = subprocess.run([python, str(script), str(tmp_path / "cases.json")], capture_output=True, text=True, timeout=900)
+    assert done.returncode == 0, done.stderr[-2000:]
+    result = json.loads(done.stdout.strip().splitlines()[-1])
+    assert not result["errors"], result["errors"]
+    for case, row in result["pages"].items():
+        hidden = case.endswith("_hidden")
+        claims = "can show the ground truth" in row["note"]
+        assert claims == hidden and ("holds no ground truth" in row["note"]) != hidden, (case, row["note"])
+        assert ("loads only when it is switched on" in row["foot"]) == hidden, (case, row["foot"])
+        named = f"Episode explorer: {label}" if case == "export_label" else "Episode explorer"
+        assert row["name"] == named and (row["title"] == named), (case, row["name"], row["title"])
+        assert not row["wide"], case
+
+
+SECONDS_SCRIPT = r'''
+import json, sys
+from playwright.sync_api import sync_playwright
+cases = json.load(open(sys.argv[1]))
+out, errors = {}, []
+with sync_playwright() as p:
+    try:
+        b = p.chromium.launch()
+    except Exception:  # the browser this playwright bundles is not installed: the Chrome of the machine
+        b = p.chromium.launch(channel="chrome")
+    for case, url in cases.items():
+        out[case] = {}
+        for width in (390, 1440):
+            pg = b.new_page(viewport={"width": width, "height": 900})
+            pg.on("pageerror", lambda e, case=case: errors.append(f"{case}: {e}"))
+            pg.goto(url); pg.wait_for_selector(".ovb-step"); pg.wait_for_timeout(300)
+            row = {"tags": pg.evaluate("""() => Object.fromEntries([...document.querySelectorAll('.ovb-step[data-n]')].map((g) => {
+                const t = g.querySelector('text'), box = g.querySelector('rect').getBBox(), words = t.getBBox();
+                return [g.dataset.n, { text: t.textContent, inside: words.x >= box.x && words.x + words.width <= box.x + box.width + 1 }]; }))"""),
+                   "wide": pg.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")}
+            run, ep = pg.evaluate("() => [ep().run, ep().id]")
+            pg.evaluate("(h) => { location.hash = h; }", f"#/ep/{run}/{ep}/steps/1"); pg.wait_for_selector(".st-item")
+            row["list"] = pg.evaluate("() => Object.fromEntries([...document.querySelectorAll('.st-item')].map((a) => [a.querySelector('.st-n').textContent, a.querySelector('.st-cyc').textContent]))")
+            out[case][width] = row
+            pg.close()
+    b.close()
+print(json.dumps({"pages": out, "errors": errors}))
+'''
+
+
+def stopwatch(call):
+    """The recorded seconds of a call as the page writes them, one decimal, "< 0.1 s" where that would read 0.0, and None where the record
+    holds none."""
+    ms = call["duration_ms"]
+    return None if ms is None else "< 0.1 s" if ms < 50 else f"{Decimal(ms / 1000).quantize(Decimal('0.1'), ROUND_HALF_UP)} s"
+
+
+def test_the_seconds_of_a_call_show_on_its_step(played, serve, tmp_path):
+    """A reader who compares two versions of the code sees how long each call took without opening it: the tag of every call to the
+    CausalDiagnosis MCP, which takes no cycle and so has no length on the axis, ends with its recorded seconds, and the list of the
+    Steps tab gives the seconds of every step after its cycle. A call whose record holds no duration shows none, on no tag does the
+    text run past its box, and the page does not scroll sideways at the narrowest width."""
+    python = browser_python()
+    if python is None:
+        pytest.skip("needs playwright with a browser, in this interpreter or the one EXPLORER_BROWSER_PYTHON names")
+    runs, episodes, _ = played
+    source = {name: episodes[name] for name in ("bench_priced", CAUSAL_PLAY[0])}
+    shutil.copytree(source[CAUSAL_PLAY[0]].parent, tmp_path / "unrecorded" / source[CAUSAL_PLAY[0]].parent.name)
+    planted = tmp_path / "unrecorded" / source[CAUSAL_PLAY[0]].parent.name / source[CAUSAL_PLAY[0]].name
+    trajectory = json.loads((planted / "trajectory.json").read_text())
+    first = next(c["n"] for c in build(planted, tmp_path / "data_first")["episode"]["calls"] if c["kind"] == "advice")
+    trajectory[first - 1]["duration_ms"] = None
+    (planted / "trajectory.json").write_text(json.dumps(trajectory))
+    source["unrecorded"] = planted
+    cases = {name: "http://%s:%d" % serve(runs if name != "unrecorded" else tmp_path / "unrecorded") + page_path(source[name]) for name in source}
+    (tmp_path / "cases.json").write_text(json.dumps(cases))
+    script = tmp_path / "seconds.py"
+    script.write_text(SECONDS_SCRIPT)
+    done = subprocess.run([python, str(script), str(tmp_path / "cases.json")], capture_output=True, text=True, timeout=900)
+    assert done.returncode == 0, done.stderr[-2000:]
+    result = json.loads(done.stdout.strip().splitlines()[-1])
+    assert not result["errors"], result["errors"]
+    for name, widths in result["pages"].items():
+        calls = build(source[name], tmp_path / f"data_{name}")["episode"]["calls"]
+        timed = {str(c["n"]): stopwatch(c) for c in calls if c["kind"] == "advice"}
+        assert any(timed.values()) and (None in timed.values()) == (name == "unrecorded"), (name, timed)
+        for width, row in widths.items():
+            assert not row["wide"], (name, width)
+            assert row["list"] == {str(c["n"]): f"cycle {c['cycle']}" + (f", {stopwatch(c)}" if stopwatch(c) else "") for c in calls}, (name, width)
+            assert set(row["tags"]) == set(row["list"]), (name, width)
+            for n, tag in row["tags"].items():
+                said = re.search(r", ((?:< )?[\d.]+ s)$", tag["text"])
+                assert (said.group(1) if said else None) == timed.get(n), (name, width, n, tag)
+                assert tag["inside"] or tag["text"].endswith("…"), (name, width, n, tag)
 
 
 def test_no_file_of_a_run_folder_changed_by_the_downloads(played):

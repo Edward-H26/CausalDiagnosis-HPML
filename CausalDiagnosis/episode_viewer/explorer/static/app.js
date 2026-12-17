@@ -74,6 +74,8 @@ function kindDot(kind) {
 const FILES = {}, SPANS = {}, LINES = {};
 /* the exported page carries its files inline in one JSON element; the served page fetches them */
 const INLINE = (() => { const el = document.getElementById("explorer-data"); return el ? JSON.parse(el.textContent) : null; })();
+// the keys under which export --label puts the name that the header shows and export --home the address that Runs opens (explorer/cli.py)
+const PAGE_LABEL = "page-label", PAGE_HOME = "page-home";
 function getText(url) {
   if (!INLINE) return fetch(url, { cache: "no-store" });
   const has = Object.prototype.hasOwnProperty.call(INLINE, url);
@@ -112,7 +114,7 @@ function rawAllButton() {
   const holds = S.hiddenServed ? `It includes the ground truth, ${hiddenBecause()}`
     : "It holds only files with no ground truth in them.";
   const a = h("a", { class: "btn dl-raw", href: INLINE ? "#" : "download.json", download: name,
-    title: `Save every file of this episode folder in full as ${name}. ${holds} The launchers of the tool servers, lock files and the private launch file are never read.${INLINE ? " Every file in it has the paths on the computer that ran the episode shortened." : ""}` }, "Download raw JSON");
+    title: `Save every file of this episode folder in full as ${name}. ${holds} The launchers of the tool servers, lock files, and the private launch file are never read.${INLINE ? " Every file in it has the paths on the computer that ran the episode shortened." : ""}` }, "Download raw JSON");
   if (!INLINE) return a;
   a.addEventListener("click", (ev) => { ev.preventDefault(); downloadJSON(name, INLINE["download.json"]); });
   // an exported page is meant to be passed on, so it says beside the button what its JSON file leaves out
@@ -207,11 +209,24 @@ function resolveRef(ref) {
   }
   return { text, starts, start: rec[0], end: ref.u && at(ref.u) ? at(ref.u)[1] : rec[1], mark: mp ? at(mp) : null, dec };
 }
+/* a browser may refuse the clipboard API or have none, as for a page opened from disk, and still copy a selection */
+function copySelected(text) {
+  const t = h("textarea", { readonly: "", style: "position: fixed; opacity: 0" });
+  t.value = text;
+  document.body.append(t);
+  t.select();
+  const done = document.execCommand("copy");
+  t.remove();
+  return done;
+}
 function copyButton(textFn) {
   const b = h("button", { type: "button", class: "mini" }, "Copy");
   b.addEventListener("click", async (ev) => {
     ev.stopPropagation();
-    try { await navigator.clipboard.writeText(textFn()); b.textContent = "Copied"; } catch (err) { b.textContent = "The browser refused to copy"; }
+    const text = textFn();
+    const done = await Promise.resolve(text).then((t) => navigator.clipboard.writeText(t)).then(() => true, () => copySelected(text));
+    b.textContent = done ? "Copied" : "The browser refused to copy";
+    b.focus({ preventScroll: true });
     setTimeout(() => { b.textContent = "Copy"; }, 1600);
   });
   return b;
@@ -330,7 +345,7 @@ function drawInspector() {
           onclick: () => downloadJSON(`${ep().run}__${ep().id}__${I.auto ? `step-${S.step}` : "record"}.json`, text()) }, "Download")),
       h("button", { type: "button", class: "mini sheet-toggle", "aria-expanded": String(!!S.sheetOpen), onclick: () => { S.sheetOpen = !S.sheetOpen; drawInspector(); } }, S.sheetOpen ? "Close" : "Open")),
     h("div", { class: "insp-title" }, I.title,
-      I.auto ? h("div", { class: "sub" }, "It shows whatever you click on the page, a step, a line of a card, a point of the graph or a cell of a table.")
+      I.auto ? h("div", { class: "sub" }, "It shows whatever you click on the page, a step, a line of a card, a point of the graph, or a cell of a table.")
         : h("button", { type: "button", class: "mini", onclick: () => { S.insp = null; drawInspector(); } }, "Back to the selected step")),
     I.note ? h("p", { class: "insp-note" }, I.note) : null,
     h("div", { class: "insp-body" }, views.length ? views : h("p", { class: "nr" }, "No file has a record for this."))].filter(Boolean));
@@ -418,7 +433,7 @@ function obsBefore(n) { return ep().calls.filter((c) => c.n < n).flatMap((c) => 
 function lastRanking(n) { const r = ep().rankings.filter((x) => x.n <= n); return r.length ? r[r.length - 1] : null; }
 // a run is its folder, which the server routes by; the label of its run.json answers only where no folder has the name
 function runOf(name) { return S.data.runs.find((r) => r.folder === name) || S.data.runs.find((r) => r.label === name) || null; }
-function stopwatch(c) { return c.duration_ms == null ? NR : `${(c.duration_ms / 1000).toFixed(1)} s`; }
+function stopwatch(c) { return c.duration_ms == null ? NR : c.duration_ms < 50 ? "< 0.1 s" : `${(c.duration_ms / 1000).toFixed(1)} s`; }
 function callText(c) {
   const args = Object.entries(c.args || {}).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(", ");
   return `${c.tool}(${args})`;
@@ -436,6 +451,11 @@ function parseRoute() {
   return { view: "runs" };
 }
 function go(hash) { if (location.hash !== hash) location.hash = hash; else render(); }
+// counted from the step in the address, which moves at once: the page draws a step with the next event, and a quick second press counts too
+function stepBy(d) {
+  const n = (parseRoute().step || S.step) + d;
+  if (n >= 1 && n <= ep().calls.length) go(epHash(S.tab, n));
+}
 function epHash(tab = S.tab, step = S.step) { return `#/ep/${encodeURIComponent(ep().run)}/${encodeURIComponent(ep().id)}/${tab}/${step}`; }
 // a run in plain words: its setting and who played it; the folder stays in the title of the crumb and on the line of ids
 function runWords(folder) {
@@ -457,8 +477,10 @@ function crumbs(route) {
   c.replaceChildren();
   const link = (t, href, title) => h("a", { href, title }, t);
   const sep = () => " / ";
-  c.append(link("Runs", "#/"));
-  if (route.run) append(c, [sep(), route.view === "run" ? h("span", { title: route.run }, runWords(route.run)) : link(runWords(route.run), `#/run/${encodeURIComponent(route.run)}`, route.run)]);
+  // an exported page holds one episode, so the lists of runs and episodes have nothing to open there
+  const home = INLINE && INLINE[PAGE_HOME];
+  c.append(!INLINE ? link("Runs", "#/") : home ? h("a", { href: home, target: "_top", title: "The list of all episodes" }, "Runs") : "Runs");
+  if (route.run) append(c, [sep(), INLINE || route.view === "run" ? h("span", { title: route.run }, runWords(route.run)) : link(runWords(route.run), `#/run/${encodeURIComponent(route.run)}`, route.run)]);
   if (route.view === "ep") append(c, [sep(), h("span", { title: route.ep }, route.ep === ep().id && ep().seed != null ? `seed ${ep().seed}` : route.ep)]);
 }
 function render() {
@@ -695,7 +717,7 @@ function stepList(e) {
     idleAfter[0] ? h("p", { class: "st-idle" }, idleLine(idleAfter[0])) : null,
     groups.map(([t, cs]) => h("section", { class: "st-phase" }, h("h3", {}, t, h("span", { class: "sub" }, cs.length > 1 ? ` steps ${cs[0].n} to ${cs[cs.length - 1].n}` : ` step ${cs[0].n}`)),
       h("ol", {}, cs.map((c) => [h("li", {}, h("a", { href: `#step-${c.n}`, class: ["st-item", `k-${kindOf(c)}`], "aria-current": c.n === S.step ? "step" : null },
-          h("span", { class: "st-n" }, String(c.n)), h("span", { class: "st-name", title: stepWords(c) }, stepWords(c)), h("span", { class: "st-cyc" }, `cycle ${cycleOf(c)}`),
+          h("span", { class: "st-n" }, String(c.n)), h("span", { class: "st-name", title: stepWords(c) }, stepWords(c)), h("span", { class: "st-cyc" }, `cycle ${cycleOf(c)}${c.duration_ms == null ? "" : `, ${stopwatch(c)}`}`),
           c.follow === "deviated" ? h("span", { class: "st-dev" }, "against the advice") : null)),
         idleAfter[c.n] ? h("li", { class: "st-idle" }, idleLine(idleAfter[c.n])) : null])))),
     e.calls.some((c) => c.follow === "deviated") ? h("p", { class: "note" }, "A step marked against the advice went against the advice of the CausalDiagnosis MCP in force at that step.") : null);
@@ -765,7 +787,7 @@ function storyLine(c) {
     step("Knew", before ? plural(before, "reading") : "no reading yet"),
     step("Advice", c.kind === "advice" ? "this step asks for advice" : r ? advisedAction(r).replace(/ \(.*$/, "") : "no advice at this step"),
     step("Did", `${plainTask(c)}${c.follow === "followed" || c.follow === "deviated" ? `, ${FOLLOW_WORDS[c.follow]}` : ""}`),
-    step("Got back", res ? res.textContent : NR));
+    step("Got back", !res ? NR : res.localName === "dl" ? [...res.querySelectorAll("dt")].map((k) => `${k.textContent} ${k.nextSibling.textContent}`).join(", ") : res.textContent));
 }
 function advisedAction(r) {
   const tb = r.top_branch || {};
@@ -952,7 +974,7 @@ function servedBlock(folder) {
 function viewEpisode() {
   const e = ep(), r = rules(), run = runOf(e.run) || {};
   const c = call(S.step);
-  const fact = (k, v, ref) => { const el = h("span", {}, `${k} `, h("b", {}, String(v))); return ref ? srcable(el, k, [ref]) : el; };
+  const fact = (k, v) => h("span", {}, `${k} `, h("b", {}, String(v)));
   // plain labels first; the folder names and the ids of the run, its setting and its clock mode on a line of details below
   const id = (k, v) => h("span", {}, `${k} `, h("code", {}, String(v ?? NR)));
   const head = h("div", { class: "ep-head" },
@@ -960,10 +982,9 @@ function viewEpisode() {
       h("div", { class: "ep-titlebar" }, h("h1", { class: "ep-title" }, `Seed ${e.seed ?? NR}`, h("span", { class: "ep-who" }, agentWords(run))), rawAllButton()),
       hiddenFoldersNote(),
       h("div", { class: "facts" },
-        fact("setting", settingWords(run.config_name), { f: "run/run.json", p: ["config_name"] }), fact("how time passes", CLOCK_WORDS[r.clock_mode] || r.clock_mode, rRules("clock_mode")),
-        fact("budget", r.budget ?? "none", rRules("budget")), fact("time limit", `${r.horizon} cycles`, rRules("horizon")), fact("step limit", r.max_steps, rRules("max_steps")),
-        fact("steps", e.calls.length, { f: TRAJ, p: [] }),
-        fact("ended", e.status ? `at cycle ${e.status.time}${e.status.budget_left != null ? ` with ${e.status.budget_left} of the budget left` : ""}` : NR, e.status ? { f: REL, p: ["status"] } : null)),
+        fact("setting", settingWords(run.config_name)), fact("how time passes", CLOCK_WORDS[r.clock_mode] || r.clock_mode),
+        fact("budget", r.budget ?? "none"), fact("time limit", `${r.horizon} cycles`), fact("step limit", r.max_steps), fact("steps", e.calls.length),
+        fact("ended", e.status ? `at cycle ${e.status.time}${e.status.budget_left != null ? ` with ${e.status.budget_left} of the budget left` : ""}` : NR)),
       h("p", { class: "ep-ids" }, id("run folder", e.run), id("episode folder", e.id), id("setting", run.config_name), id("clock mode", r.clock_mode), id("agent", run.agent_label || run.agent))),
     h("details", { class: "task" }, h("summary", {}, "Task description the agent received"), h("pre", {}, e.task_description || NR)));
   // the page top: the step list beside the calls and spending lanes (navStrip)
@@ -980,8 +1001,8 @@ function viewEpisode() {
       // the step in plain words, its phase and the cycle it ran at; the tool's name stays in the title of the name
       h("div", { class: "step-title" }, kindDot(c.kind), `Step ${c.n} of ${e.calls.length}`, h("span", { class: "step-name", title: c.tool }, stepWords(c)),
         h("span", { class: "sub" }, `${PHASE_WORDS[stepPhases(e)[c.n]]}, cycle ${cycleOf(c)}${c.cycle_end != null && c.cycle_end > cycleOf(c) ? ` → ${c.cycle_end}` : c.cycle == null && c.cycles ? ` → ${c.time_after}` : ""}`)),
-      h("button", { class: "btn", type: "button", disabled: S.step <= 1 ? "" : null, onclick: () => go(epHash(S.tab, S.step - 1)) }, "← Previous"),
-      h("button", { class: "btn", type: "button", disabled: S.step >= e.calls.length ? "" : null, onclick: () => go(epHash(S.tab, S.step + 1)) }, "Next →"),
+      h("button", { class: "btn", type: "button", disabled: S.step <= 1 ? "" : null, onclick: () => stepBy(-1) }, "← Previous"),
+      h("button", { class: "btn", type: "button", disabled: S.step >= e.calls.length ? "" : null, onclick: () => stepBy(1) }, "Next →"),
       null),
     tabs,
     h("div", { class: "tabpanel", id: "tabpanel", role: "tabpanel", "aria-labelledby": `tab-${S.tab}` },
@@ -1006,13 +1027,13 @@ function afterEpisode() {
 }
 
 /* each card has two faces, Summary and Raw; the switch Raw everywhere turns every card to its raw face */
+// a card chooses its own face, except while Raw files is on in the header, which then chooses for all of them
 function face(key, ord, title, cls, summary, rawFn) {
   const raw = S.rawAll || S.face[key] === "raw";
   const seg = h("div", { class: "face-seg", role: "group", "aria-label": `${title}, face` },
     [["summary", "Plain"], ["raw", "Raw"]].map(([f, t]) => h("button", { type: "button", "aria-pressed": String((f === "raw") === raw),
-      disabled: S.rawAll && f === "summary" ? "" : null, title: S.rawAll && f === "summary" ? "Raw files is on in the header" : null,
       onclick: () => { S.face[key] = f; render(); } }, t)));
-  return h("article", { class: ["card", ...(cls || []), raw ? "raw-on" : null] }, h("h3", {}, h("span", { class: "ord" }, String(ord)), h("span", { class: "card-t" }, title), seg),
+  return h("article", { class: ["card", ...(cls || []), raw ? "raw-on" : null] }, h("h3", {}, h("span", { class: "ord" }, String(ord)), h("span", { class: "card-t" }, title), S.rawAll ? null : seg),
     raw ? h("div", { class: "raw-face" }, rawFn()) : summary);
 }
 function card(ord, title, ...body) {
@@ -1188,7 +1209,7 @@ function stepTruth(c) {
   const endI = log.findIndex((x) => x.event === "end");
   return hid(h("div", { class: "hidden-box" }, h("div", { class: "hidden-label" }, "Ground truth for this step"),
     h("dl", { class: "kv" },
-      h("dt", {}, "output lost while the machine was faulty"), srcable(h("dd", {}, c.cycles ? `${loss} over ${plural(c.cycles, "cycle")}` : "none, no time passed"), "Output lost during the step", endI >= 0 ? [{ f: "ep/hidden/log.json", p: [endI], m: [endI, "downtime_by_cycle"] }] : []),
+      h("dt", {}, "output lost while the machine was faulty"), srcable(h("dd", {}, c.cycles ? `${loss} over ${plural(c.cycles, "cycle")}` : "none, no cycle passed"), "Output lost during the step", endI >= 0 ? [{ f: "ep/hidden/log.json", p: [endI], m: [endI, "downtime_by_cycle"] }] : []),
       ents.map(([x, i]) => [h("dt", {}, x.event), srcable(h("dd", {}, `cost ${x.cost}${x.unnecessary ? ", unnecessary" : ""}${x.served ? `, recorded cycles ${x.served.map((y) => y.cycle).join(", ")}` : ""}`), `Hidden log entry ${i}`, [{ f: "ep/hidden/log.json", p: [i] }])]),
       c.answer && c.answer.result && c.answer.result.diagnosis && truth ? [h("dt", {}, "the real fault when the diagnosis was written"), srcable(h("dd", {}, combText(truth, true)), "The real fault when the diagnosis was written", [{ f: "ep/hidden/verdict.json", p: ["truth_at_write"] }])] : null)));
 }
@@ -1200,7 +1221,7 @@ function cardResult(c) {
     notes.length ? h("div", {}, h("div", { class: "sub" }, "Notifications in the answer"), h("ul", { class: "notes-list" }, notes.map(([n, k]) => srcable(h("li", {}, n.message), `Notification of step ${c.n}`, [rAnswer(c.n, ["notifications", k])])))) : null,
     h("dl", { class: "kv" },
       h("dt", {}, "cost"), srcable(h("dd", {}, c.price == null ? NR : String(c.price)), `Cost of step ${c.n}`, [rStatusBefore(c.n, "budget_left"), rAnswer(c.n, ["budget_left"])], "The cost is the budget left before the step minus the budget left after it."),
-      h("dt", {}, "time taken"), srcable(h("dd", {}, c.cycles ? `${plural(c.cycles, "cycle")}, cycle ${c.time_before} → ${c.time_after}` : "no time"), `Cycles of step ${c.n}`, [c.n > 1 ? rAnswer(c.n - 1, ["time"]) : null, rAnswer(c.n, ["time"])].filter(Boolean)),
+      h("dt", {}, "time taken"), srcable(h("dd", {}, c.cycles ? `${plural(c.cycles, "cycle")}, cycle ${c.time_before} → ${c.time_after}` : "no cycle"), `Cycles of step ${c.n}`, [c.n > 1 ? rAnswer(c.n - 1, ["time"]) : null, rAnswer(c.n, ["time"])].filter(Boolean)),
       h("dt", {}, "seconds the step took"), srcable(h("dd", {}, stopwatch(c)), `Wall time of step ${c.n}`, [rCall(c.n, ["duration_ms"])]),
       c.level ? levelRow(c) : null,
       c.profile_raw ? [h("dt", {}, "raw form"), srcable(h("dd", {}, "the profile with one entry per field and per tool, rebuilt from this answer"), `Step ${c.n}: the profile in its raw form`,
@@ -1462,7 +1483,7 @@ function nodeRefs(n) {
     const code = id.slice(5);
     for (const c of e.calls) {
       const fm = c.answer && c.answer.result && c.answer.result.failure_modes;
-      const k = Array.isArray(fm) ? fm.findIndex((m) => m.code === code) : -1;
+      const k = Array.isArray(fm) ? fm.findIndex((m) => modeRecord(m, c.answer.result).code === code) : -1;
       if (k >= 0) return [rAnswer(c.n, ["result", "failure_modes", k])];
     }
   }
@@ -1525,7 +1546,7 @@ function chainIds() {
 const GROUP_WORDS = { full: "all sensors", basic: "the basic sensors" };
 function groupWords(g) { return GROUP_WORDS[g] || `sensor set "${g}"`; }
 function readWords(c) { return `read ${groupWords(c.args.sensor_group)}, ${c.args.cycles} cycle${c.args.cycles === 1 ? "" : "s"}`; }
-function andList(xs) { return xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`; }
+function andList(xs) { return xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")}${xs.length > 2 ? "," : ""} and ${xs[xs.length - 1]}`; }
 function faultySet(comb) { const r = rules(); return comps().filter((k) => comb[k] !== r.healthy[k]); }
 function storyModel() {
   const e = ep(), R = rankingCalls();
@@ -1574,7 +1595,7 @@ function storySentence(M) {
   const g = M.gaps[0];
   if (g && g.reads.length) {
     const eff = Math.round(g.b.answer.effective_hypotheses);
-    parts.push(`${g.reads.length === 1 ? "One read" : `${g.reads.length} reads`} of ${g.reads.map((r) => `${r.args.cycles} cycle${r.args.cycles === 1 ? "" : "s"}`).join(" and ")} left ${eff}.`);
+    parts.push(`${g.reads.length === 1 ? "One read" : `${g.reads.length} reads`} of ${andList(g.reads.map((r) => `${r.args.cycles} cycle${r.args.cycles === 1 ? "" : "s"}`))} left ${eff}.`);
   }
   if (M.orders.length) {
     const comp = [...new Set(M.orders.map((o) => o.args.component))].map((x) => `the ${x}`);
@@ -1812,13 +1833,13 @@ function branchGraph(M, opts) {
   const aspects = [["all", "Everything", ""],
     ["elim", "Elimination", `${M.n0} candidates were plausible at first. After the read${M.gaps[0] && M.gaps[0].reads.length === 1 ? "" : "s"} before the second ranking, ${M.gaps[0] ? Math.round(M.gaps[0].b.answer.effective_hypotheses) : NR} remained; each cross marks a candidate ruled out.`],
     ["par", "Parallel work", `One read served the tests of several candidates at once, and the server scored ${M.branches.length} repairs side by side; the filled square is the one acted on.`],
-    ["chain", "From reading to check", "The thick line follows the candidate acted on, from its ranking through the diagnosis, the work orders, the finished repairs and the read after the repair, to the check."]];
+    ["chain", "From reading to check", "The thick line follows the candidate acted on, from its ranking through the diagnosis, the work orders, the finished repairs, and the read after the repair, to the check."]];
   const asp = S.rsAspect || "all";
   svg.classList.add(`focus-${asp}`);
   const chips = h("div", { class: "seg chips", role: "group", "aria-label": "Show one aspect" }, aspects.map(([k, t]) => h("button", { type: "button", "aria-pressed": String(asp === k), onclick: () => { S.rsAspect = k; render(); } }, t)));
   return h("section", { class: "rs-sec rs-a" },
     h("div", { class: "rs-bar" }, chips, infoMark(beliefDoc() ? "The states come from the server's full belief at each ranking (belief.json)." : "Without the server's full belief, a candidate the answer does not list is plausible when the plausible count covers every candidate, ruled out when the listed candidates already account for it, and open otherwise. A repair square sits on every listed candidate whose faulty components equal the repair's.")),
-    h("p", { class: "rs-asp", "aria-live": "polite" }, asp === "all" ? "Click a step, a line or a mark for what happened there." : aspects.find((a) => a[0] === asp)[2]),
+    h("p", { class: "rs-asp", "aria-live": "polite" }, asp === "all" ? "Click a step, a line, or a mark for what happened there." : aspects.find((a) => a[0] === asp)[2]),
     h("div", { class: "bg-wrap" }, svg), panel, leg);
 }
 
@@ -2093,7 +2114,7 @@ function thinkChip(e) {
   if (!THINKING_MODES.includes(mode)) return null;
   const k = e.clock || {}, credited = k.credited_seconds || {};
   const said = mode === "generated_tokens"
-    ? `The clock counted ${secs(k.charged_seconds)} of thinking for the ${plural(k.charged_tokens || 0, "token")} the model generated up to the last step. It counts tokens, not wall-clock time, so the time the model took to generate them, server starts, tool service and failed model requests did not count, and neither did tokens generated after the last step.`
+    ? `The clock counted ${secs(k.charged_seconds)} of thinking for the ${plural(k.charged_tokens || 0, "token")} the model generated up to the last step. It counts tokens, not wall-clock time, so the time the model took to generate them, server starts, tool service, and failed model requests did not count, and neither did tokens generated after the last step.`
     : k.outside_seconds == null
       ? `The clock counted ${secs(k.charged_seconds)} of thinking. ${secs((credited.starts || 0) + (credited.calls || 0))} of server starts and tool service did not count, and ${secs(k.failed_model_seconds)} of failed model requests did not count.`
       : `The clock counted ${secs(k.charged_seconds)} of thinking. ${secs((credited.starts || 0) + (credited.calls || 0))} of server starts and tool service did not count, ${secs(k.failed_model_seconds)} of failed model requests did not count, and ${secs(k.outside_seconds)} waiting for tools outside the environment did not count.`;
@@ -2206,8 +2227,8 @@ function callSentence(c) {
   if (c.kind === "orders") return `The agent ordered a repair of the ${c.component || a.component}.`;
   if (c.tool === "finish") return "The agent finished the episode.";
   if (c.tool === "verify_outcome") { const done = orderLives(ep()).map((l) => l.close).filter((x) => x != null); return `The agent asked the CausalDiagnosis MCP to compare the readings with its prediction${checkTail(c, done.length ? Math.max(...done) : null)}`; }
-  if (c.kind === "advice") return `The agent asked the CausalDiagnosis MCP (${c.tool}), which takes no time and costs nothing.`;
-  return `The agent called ${c.tool}${c.cycles ? `, cycle ${c.time_before} to ${c.time_after}` : ", which takes no time"}.`;
+  if (c.kind === "advice") return `The agent asked the CausalDiagnosis MCP (${c.tool}), which takes no cycle and costs nothing.`;
+  return `The agent called ${c.tool}${c.cycles ? `, cycle ${c.time_before} to ${c.time_after}` : ", which takes no cycle"}.`;
 }
 function callRows(c) {
   const rows = [["step", String(c.n)], ["cycle", c.cycles ? `${c.time_before} → ${c.time_after}` : String(c.time_before)]];
@@ -2253,7 +2274,7 @@ function timelineView(opt) {
   const FS = fig ? { lab: 15, tick: 15, num: 15 } : { lab: 12.5, tick: 11.5, num: 10.5 };
   const LW = fig ? 190 : 160, PW = A.W, W = LW + PW + 16;
   const panel = h("div", { class: "mk-panel", hidden: "", role: "dialog", "aria-label": "Details" });
-  const svg = s("svg", { class: ["tl", fig ? "tl-fig" : null], viewBox: `0 0 ${W} 10`, role: "img", "aria-label": "The episode over the machine's time: possible causes, steps, the machine and spending" });
+  const svg = s("svg", { class: ["tl", fig ? "tl-fig" : null], viewBox: `0 0 ${W} 10`, role: "img", "aria-label": "The episode over the machine's time: possible causes, steps, the machine, and spending" });
   const X = (x) => LW + x;
   let y = 6;
   const G = s("g");
@@ -2462,7 +2483,7 @@ function timelineView(opt) {
   y = yAx + (A.step ? FS.tick * 2 + 12 : FS.tick + 8);
   // the cursor: a vertical line through the four panels and one sentence of what holds at that cycle
   const cur = s("line", { x1: 0, x2: 0, y1: 4, y2: yAx - 2, class: "tl-cursor", visibility: "hidden" });
-  const read = fig ? null : h("p", { class: "tl-read", "aria-live": "off" }, A.step ? "Point at the picture: the step, the calls made so far and the asset." : "Point at the picture: the cycle, what is plausible, the asset and the money spent by then.");
+  const read = fig ? null : h("p", { class: "tl-read", "aria-live": "off" }, A.step ? "Point at the picture: the step, the calls made so far, and the asset." : "Point at the picture: the cycle, what is plausible, the asset, and the money spent by then.");
   const defs = s("defs", {}, s("pattern", { id: "tl-hatch", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" },
     s("rect", { width: 6, height: 6, class: "tl-hatch-bg" }), s("line", { x1: 0, y1: 0, x2: 0, y2: 6, class: "tl-hatch-ln" })));
   // the grid goes under the marks, so a label chip covers the grid lines it sits on
@@ -2478,7 +2499,7 @@ function timelineView(opt) {
     });
     svg.addEventListener("pointerleave", () => cur.setAttribute("visibility", "hidden"));
   }
-  const leg = legend([["l-tl-reads", "a read, as long as the cycles it takes"], ["l-tl-mcp", "the CausalDiagnosis MCP, no time and no cost"], ["l-tl-wait", "waiting"],
+  const leg = legend([["l-tl-reads", "a read, as long as the cycles it takes"], ["l-tl-mcp", "the CausalDiagnosis MCP, no cycle and no cost"], ["l-tl-wait", "waiting"],
     ["l-tl-order", "work order, waiting for the spare part, then the repair"], ["l-tl-down", "the machine stopped"],
     ...(opt.nav ? [["l-tl-fol", "green dot, the step followed the advice of the CausalDiagnosis MCP, red dot, it went against that advice"]] : []), ...(people ? [["l-tl-true", "the real state at each cycle, red where some part is faulty, green where none is (ground truth)"], ["l-tl-hid", "output lost that the agent never sees (ground truth)"]] : [])]);
   const wrap = h("div", { class: "bg-wrap tl-wrap" }, svg);
@@ -2579,7 +2600,7 @@ function navStrip(M) {
   const e = ep(), host = h("div", { class: "ovb-host", id: "ovb-host" });
   const people = !!(S.showHidden && S.hidden && S.hidden.log);
   const kinds = ["reads", "advice", "time", "orders", "decide"].filter((k) => e.calls.some((c) => kindOf(c) === k));
-  const KW = { reads: "read data or look up a record", advice: "asked the CausalDiagnosis MCP, the diagnosis tool", time: "waited or asked the time", orders: "ordered a repair", decide: "diagnosis or finish" };
+  const KW = { reads: "read data or look up a record", advice: "asked the CausalDiagnosis MCP, the diagnosis tool, with the seconds the call took", time: "waited or asked the time", orders: "ordered a repair", decide: "diagnosis or finish" };
   const leg = legend([...kinds.map((k) => [`l-ovb k-${k}`, KW[k]]), ["l-ovb-dot ok", "green dot, the step followed the advice of the CausalDiagnosis MCP"], ["l-ovb-dot bad", "red dot, the step went against that advice"],
     ["l-ovb-repair", "repair under way"], ["l-ovb-down", "the machine stopped"], ...(people ? [["l-tl-true", "the real state at each cycle, red where some part is faulty, green where none is (ground truth)"]] : []),
     ["l-ovb-cycle", "a cycle is one time step of the machine"]]);
@@ -2603,7 +2624,9 @@ function mountOverview(host) {
   // a no_call step has no call of its own: its tag follows the call before it, keyed by that call's number and a letter
   const idles = (e.idle_steps || []).map((x, i, all) => ({ idle: i, after: x.after, time_before: x.time,
     n: `${x.after}${"bcdefghijk"[i - all.findIndex((y) => y.after === x.after)] || "+"}` }));
-  const tagLabel = (c) => (c.idle != null ? `${c.n} no tool` : `${c.n} ${stepWords(c, terse)}`);
+  // a call to the CausalDiagnosis MCP takes no cycle, so the axis cannot show how long it took: its label says the seconds
+  const stepLabel = (c, short) => `${c.n} ${stepWords(c, short)}${c.kind === "advice" && c.duration_ms != null ? `, ${stopwatch(c)}` : ""}`;
+  const tagLabel = (c) => (c.idle != null ? `${c.n} no tool` : stepLabel(c, terse));
   const seq = (c) => (c.idle != null ? c.after + 0.5 : c.n);
   for (const c of [...e.calls.filter((x) => !takesCycles(x)), ...idles]) (groups[c.time_before] = groups[c.time_before] || []).push(c);
   for (const g of Object.values(groups)) g.sort((a, b) => seq(a) - seq(b));
@@ -2621,22 +2644,22 @@ function mountOverview(host) {
   }
   const right = Math.max(X(T) + 8, ...placed.map((p) => p.x1 + 8));
   const W = Math.ceil(right);
-  const svg = s("svg", { class: "ovb", width: W, role: "img", "aria-label": "Steps, work orders, the machine and the budget on one axis of cycles" });
+  const svg = s("svg", { class: "ovb", width: W, role: "img", "aria-label": "Steps, work orders, the machine, and the budget on one axis of cycles" });
   const grid = s("g", { class: "ovb-grid" }), G = s("g");
   const bands = [];
   let y = 8;
   const band = (hh, q, sub) => { bands.push({ y, h: hh, q, sub }); const top = y; y += hh + 14; return top; };
   /* a. the steps */
-  const ya = band(rows * (TH + TG) + 40, narrow ? "Steps" : "What did the agent do?", "A bar is a step that took time. A tag took no time, and tags at one cycle read top down.");
+  const ya = band(rows * (TH + TG) + 40, narrow ? "Steps" : "What did the agent do?", "A bar is a step that took cycles. A tag took no cycle, and tags at one cycle read top down.");
   const yBar = ya + rows * (TH + TG) + 8;
   const sel = call(S.step);
   const pick = (el, c) => { if (c.n === S.step) el.classList.add("sel"); return markWith(el, `Step ${c.n}: ${callSentence(c)} Click to open this step.`, () => pickStep(c.n)); };
   for (const c of e.calls) {
-    const k = kindOf(c), label = `${c.n} ${stepWords(c, terse)}`;
+    const k = kindOf(c), label = stepLabel(c, terse);
     if (takesCycles(c)) {
       const x0 = X(c.time_before) + 2, w = Math.max(6, X(c.time_after) - X(c.time_before) - 4);
       // a bar too short for its words takes the short words before it clips them
-      const fit = textWidth(label, 12, 600) <= w - 12 ? label : `${c.n} ${stepWords(c, true)}`;
+      const fit = textWidth(label, 12, 600) <= w - 12 ? label : stepLabel(c, true);
       const g = s("g", { class: `ovb-step k-${k}`, "data-n": c.n }, s("rect", { x: x0, y: yBar, width: w, height: 26, rx: 5 }),
         s("text", { x: x0 + 7, y: yBar + 17, class: "ovb-tx" }, clipText(fit, 12, 600, w - 12)));
       G.append(pick(g, c));
@@ -2708,23 +2731,27 @@ function mountOverview(host) {
     const yv = (v) => yd + 14 + (HB - 28) * (1 - Math.max(0, v) / B);
     G.append(s("line", { x1: X(0), x2: X(T), y1: yv(B), y2: yv(B), class: "ovb-budline" }), s("line", { x1: X(0), x2: X(T), y1: yv(0), y2: yv(0), class: "ovb-zero" }));
     G.append(s("text", { x: X(T), y: yv(B) - 5, "text-anchor": "end", class: "ovb-muted" }, `budget ${B}`));
-    let d = `M${X(0)},${yv(B)}`, lastEnd = -1e9, lift = 0;
-    for (const c of e.calls) {
-      if (!c.price) continue;
+    let d = `M${X(0)},${yv(B)}`;
+    const paid = e.calls.filter((c) => c.price), put = [];
+    for (const c of paid) {
       d += ` H${X(c.time_before)} V${yv(c.budget_after)}`;
-      const tx = `step ${c.n} cost ${c.price}`, x0 = X(c.time_before) + 4;
-      lift = x0 < lastEnd + 8 ? lift + 15 : 0; lastEnd = x0 + textWidth(tx, 12, 700);
-      G.append(s("text", { x: x0, y: yv(c.budget_after) + 16 + lift, class: "ovb-drop" }, tx));
+      const tx = `step ${c.n} cost ${c.price}`, x0 = X(c.time_before) + 4, x1 = x0 + textWidth(tx, 12, 700);
+      // the line runs on below the last drop of a cycle, so the words start there, in the first row that no earlier words take
+      let yt = yv(paid.findLast((q) => q.time_before === c.time_before).budget_after) + 16;
+      while (put.some((p) => x0 < p.x1 + 8 && x1 + 8 > p.x0 && Math.abs(yt - p.yt) < 15)) yt += 1;
+      put.push({ x0, x1, yt });
+      G.append(s("text", { x: x0, y: yt, class: "ovb-drop" }, tx));
     }
     G.append(s("path", { d: `${d} H${X(T)}`, class: "ovb-budget" }));
     const left = e.status ? e.status.budget_left : e.calls.length ? e.calls[e.calls.length - 1].budget_after : B;
     G.append(s("text", { x: X(T) - 4, y: yv(left) - 7, "text-anchor": "end", class: "ovb-left" }, `${left} of ${B} left`));
   }
   /* the axis, the grid and the selected step */
-  const yAx = y - 4;
+  const yAx = y - 4, lastAx = X(T) - 3 - textWidth(`cycle ${T}`, 12, 400);
   for (let t = 0; t <= T; t++) {
     grid.append(s("line", { x1: X(t), x2: X(t), y1: 2, y2: yAx - 14, class: "ovb-gl" }));
-    grid.append(s("text", { x: t === T ? X(t) - 3 : X(t) + 3, y: yAx + 2, "text-anchor": t === T ? "end" : "start", class: "ovb-ax" }, `cycle ${t}`));
+    // the last cycle ends at the edge of the chart, and the one before it gives way where both do not fit
+    if (t === T || X(t) + 3 + textWidth(`cycle ${t}`, 12, 400) + 4 < lastAx) grid.append(s("text", { x: t === T ? X(t) - 3 : X(t) + 3, y: yAx + 2, "text-anchor": t === T ? "end" : "start", class: "ovb-ax" }, `cycle ${t}`));
   }
   const xs = X(sel.time_before);
   grid.append(s("line", { x1: xs, x2: xs, y1: 2, y2: yAx - 14, class: "ovb-selline" }));
@@ -2882,6 +2909,8 @@ function decisionModel() {
   for (const n of N) n.sel = n.call === S.step;
   return { nodes: N, edges: E, types: DEC_TYPES, lanes: ["knowledge", "observation", "advice", "decision", "order", "time", "event", "verdict"] };
 }
+// the task server gives each failure mode as a record, the server of AssetOpsBench only the names of the modes of one part
+function modeRecord(m, res) { return typeof m === "string" ? { code: m, component: res.asset_class } : m; }
 function assetModel() {
   const e = ep(), r = rules(), N = [], E = [], byId = {};
   const add = (n) => { if (!byId[n.id]) { byId[n.id] = n; N.push(n); } return byId[n.id]; };
@@ -2913,16 +2942,21 @@ function assetModel() {
   }
   const deps = (r.processes || {}).dependencies || r.dependencies || {};
   for (const [k, ds] of Object.entries(deps)) for (const d of ds) edge(`comp/${k}`, `comp/${d}`, "depends on", "e-dep");
-  const modes = [];
+  const modes = new Map();  // by code; a ranking adds the level that a list of names leaves out
+  const learn = (m, src) => {
+    const old = modes.get(m.code);
+    if (!old) modes.set(m.code, { ...m, src });
+    else if (old.level == null && m.level != null) Object.assign(old, { level: m.level, src: `${old.src}, ${src}` });
+  };
   for (const c of known) {
     const res = c.answer && c.answer.result;
-    if (res && Array.isArray(res.failure_modes)) modes.push(...res.failure_modes.map((m) => ({ ...m, src: `step ${c.n}` })));
-    if (c.kind === "advice" && Array.isArray(c.answer.candidates)) for (const cand of c.answer.candidates) for (const f of cand.faults || []) modes.push({ ...f, src: `ranking of step ${c.n}` });
+    if (res && Array.isArray(res.failure_modes)) for (const m of res.failure_modes) learn(modeRecord(m, res), `step ${c.n}`);
+    if (c.kind === "advice" && Array.isArray(c.answer.candidates)) for (const cand of c.answer.candidates) for (const f of cand.faults || []) learn(f, `ranking of step ${c.n}`);
   }
-  for (const m of modes) {
+  for (const m of modes.values()) {
     const id = `mode/${m.code}`;
-    add({ id, type: "mode", label: m.code.replace(/_/g, " "), props: { part: m.component, level: m.level, severity: m.severity || NR, repair: m.action || NR, "given by": m.src } });
-    edge(`comp/${m.component}`, id, "can fail as", "has");
+    add({ id, type: "mode", label: m.code.replace(/_/g, " "), props: { part: m.component, level: m.level ?? NR, severity: m.severity || NR, repair: m.action || NR, "given by": m.src } });
+    edge(`comp/${m.component}`, id, m.level == null ? "has the mode" : "can fail as", "has");  // a list of names holds the healthy mode of the part too
     for (const ch of m.channels || []) edge(id, `ch/${ch}`, "shows in", "indicated");
   }
   return { nodes: N, edges: E, types: ASSET_TYPES, lanes: ["sensorset", "channel", "mode", "component"] };
@@ -2932,12 +2966,12 @@ function tabGraph() {
   const seg = (items, cur, set) => h("div", { class: "seg", role: "group" }, items.map(([k, t]) => h("button", { type: "button", "aria-pressed": String(cur === k), onclick: () => { set(k); render(); } }, t)));
   return h("div", {},
     h("div", { class: "graph-tools" },
-      seg([["decision", "What happened"], ["asset", "How the machine is built"]], mode, (k) => { S.graphMode = k; }),
+      seg([["decision", "What happened"], ["asset", "How the rig is built"]], mode, (k) => { S.graphMode = k; }),
       seg(mode === "decision" ? [["lanes", "Rows by kind"], ["free", "Free layout"]] : [["lanes", "Columns"], ["free", "Free layout"]], S.layout[mode], (k) => { S.layout[mode] = k; delete S.pos[mode]; delete S.view[mode]; }),
       mode === "decision" ? h("label", { class: "sub" }, h("input", { type: "checkbox", checked: S.off.decision.has("then") ? null : "", onchange: (ev) => { ev.target.checked ? S.off.decision.delete("then") : S.off.decision.add("then"); render(); } }), " lines in step order") : null,
       mode === "decision" ? h("label", { class: "sub" }, h("input", { type: "checkbox", checked: S.chainOnly ? "" : null, onchange: (ev) => { S.chainOnly = ev.target.checked; render(); } }), " highlight the steps behind the final action") : null,
       h("label", { class: "sub" }, h("input", { type: "checkbox", checked: S.edgeLabels ? "" : null, onchange: (ev) => { S.edgeLabels = ev.target.checked; render(); } }), " show every line's label"),
-      h("span", { class: "sub" }, mode === "decision" ? "One dot for each step, reading, prediction and event, placed left to right by step." : `At step ${S.step}, the sensors read, the sensors outside the normal range, the chance each part is faulty and the repairs done.`)),
+      h("span", { class: "sub" }, mode === "decision" ? "One dot for each step, reading, prediction, and event, placed left to right by step." : `At step ${S.step}, the sensors read, the sensors outside the normal range, the chance each part is faulty, and the repairs done.`)),
     h("div", { id: "graph-legend", class: "legend" }),
     h("div", { class: "graph-wrap" },
       h("div", { class: "canvas", id: "graph-host" }),
@@ -3048,10 +3082,10 @@ class GraphView {
       this.laneY = lanes.map((ln) => { const depth = Math.max(1, ...ns.filter((n) => n.type === ln).map((n) => n.k + 1)); const top = y; y += 34 + depth * 60; return { ln, top, h: y - top }; });
       for (const n of ns) n.y = this.laneY[n.lane].top + 30 + n.k * 60;
     } else {
-      const cols = { sensorset: 0, channel: 1, mode: 2, component: 3 };
+      const cols = { sensorset: 80, channel: 280, mode: 640, component: 840 };  // sensors and modes have their labels between their columns
       const groups = {};
       for (const n of ns) (groups[n.type] ||= []).push(n);
-      for (const [t, g] of Object.entries(groups)) g.forEach((n, i) => { n.x = 80 + cols[t] * 260; n.y = 40 + (i + 0.5) * (Math.max(560, 42 * g.length) / g.length); });
+      for (const [t, g] of Object.entries(groups)) g.forEach((n, i) => { n.x = cols[t]; n.y = 40 + (i + 0.5) * (Math.max(560, 42 * g.length) / g.length); });
       this.laneY = null;
     }
   }
@@ -3119,9 +3153,12 @@ class GraphView {
       if (!n.noLabel) {
         const lines = wrapLabel(n.label, 18);
         const above = this.mode === "decision" && S.layout.decision === "lanes" && Math.floor(n.t) % 2 === 1 && !n.k;
-        const y0 = above ? -r - 6 - (lines.length - 1) * 13 : r + 14;
-        const t = s("text", { class: "lbl", y: y0 });
-        lines.forEach((ln, i) => t.append(s("tspan", { x: 0, dy: i ? 13 : 0 }, ln)));
+        // the dots of a full column stand too close for a label below them, so there it stands beside its dot
+        const beside = this.mode === "asset" && S.layout.asset === "lanes" ? { channel: "right", mode: "left" }[n.type] : null;
+        const lead = beside ? 16 : 13, x = beside === "right" ? r + 8 : beside === "left" ? -r - 8 : 0;
+        const y0 = beside ? 5 - (lines.length - 1) * lead / 2 : above ? -r - 6 - (lines.length - 1) * lead : r + 14;
+        const t = s("text", { class: ["lbl", beside], y: y0 });
+        lines.forEach((ln, i) => t.append(s("tspan", { x, dy: i ? lead : 0 }, ln)));
         g.append(t);
       }
       if (n.out) g.append(s("text", { class: "out-mark", x: r * 0.8, y: -r * 0.7 }, "▲"));
@@ -3219,7 +3256,7 @@ class GraphView {
     const ns = this.model.nodes.filter((n) => this.visible(n));
     if (!ns.length) return;
     const xs = ns.map((n) => n.x), ys = ns.map((n) => n.y);
-    const x0 = this.laneY ? 0 : Math.min(...xs) - 60, x1 = Math.max(...xs) + 60, y0 = Math.min(...ys) - 50, y1 = Math.max(...ys) + 50;
+    const x0 = this.laneY ? 0 : Math.min(...xs) - 60, x1 = Math.max(...xs) + 110, y0 = Math.min(...ys) - 50, y1 = Math.max(...ys) + 50;
     const r = this.svg.getBoundingClientRect(), W = r.width || 800, H = r.height || 560;
     const fitK = Math.min(1.3, W / (x1 - x0), H / (y1 - y0)), k = Math.max(0.6, fitK);
     // below the readable floor the view keeps the floor and starts at the top left; the person pans for the rest
@@ -3263,6 +3300,8 @@ function hiddenChip(on) {
   b.querySelector(".ht-text").textContent = on ? "Ground truth shown" : "Ground truth hidden";
 }
 function initChrome() {
+  // the address after the # names the view, so the link moves the focus itself and leaves the address as it is
+  document.querySelector(".skip").addEventListener("click", (ev) => { ev.preventDefault(); document.getElementById("app").focus(); });
   document.getElementById("hidden-toggle").addEventListener("click", () => setHidden(!S.showHidden));
   for (const b of document.querySelectorAll("#raw-seg button")) b.addEventListener("click", () => setRawAll(b.dataset.v === "source"));
   const help = document.getElementById("help-btn"), pop = document.getElementById("help-pop");
@@ -3276,8 +3315,8 @@ function initChrome() {
     if (ev.key === "h" || ev.key === "H") { if (S.hiddenServed) setHidden(!S.showHidden); return; }
     if (ev.key === "r" || ev.key === "R") { setRawAll(!S.rawAll); return; }
     if (route.view !== "ep") return;
-    if (ev.key === "ArrowRight" && S.step < ep().calls.length) { ev.preventDefault(); go(epHash(S.tab, S.step + 1)); }
-    else if (ev.key === "ArrowLeft" && S.step > 1) { ev.preventDefault(); go(epHash(S.tab, S.step - 1)); }
+    if (ev.key === "ArrowRight" && S.step < ep().calls.length) { ev.preventDefault(); stepBy(1); }
+    else if (ev.key === "ArrowLeft" && S.step > 1) { ev.preventDefault(); stepBy(-1); }
     else if (/^[1-5]$/.test(ev.key)) go(epHash(TABS.filter(([k]) => k !== "reasoning")[+ev.key - 1][0]));
   });
   window.addEventListener("hashchange", render);
@@ -3299,14 +3338,22 @@ async function boot() {
   try {
     S.hiddenServed = (await (await getText("hidden-status.json")).json()).served === true;
   } catch (err) { S.hiddenServed = false; }
-  if (!S.hiddenServed) {
+  if (INLINE && !S.hiddenServed) { // the page holds no ground truth, so it has nothing to switch on
+    for (const e of document.querySelectorAll("#hidden-toggle, .truth-key")) e.remove();
+  } else if (!S.hiddenServed) {
     const b = document.getElementById("hidden-toggle");
     b.disabled = true;
     b.classList.add("locked");
     b.title = "The ground truth (the real fault and the score) is shown only when the viewer is started with the hidden option on your own computer.";
     b.querySelector(".ht-text").textContent = "Ground truth hidden";
   }
-  document.getElementById("foot").textContent = `Data read on ${S.data.generated} from ${ep().run}/${ep().id}. The ground truth loads only when it is switched on.`;
+  // the header says what the page holds, so a page without the hidden side never claims the ground truth, and names the label
+  // that export --label gave it, such as the version of the code that played the run
+  document.getElementById("brand-note").textContent = S.hiddenServed
+    ? "This page can show the ground truth, so it is for people and never for the agent under test." : "This page holds no ground truth.";
+  const label = INLINE && typeof INLINE[PAGE_LABEL] === "string" ? INLINE[PAGE_LABEL] : "";
+  if (label) document.title = document.querySelector(".brand-name").textContent = `Episode explorer: ${label}`;
+  document.getElementById("foot").textContent = `Data read on ${S.data.generated} from ${ep().run}/${ep().id}.${S.hiddenServed ? " The ground truth loads only when it is switched on." : ""}`;
   render();
   let resizeTimer = null;
   addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { const ov = document.getElementById("ovb-host"); if (ov) mountOverview(ov); }, 150); });

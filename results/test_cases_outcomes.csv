@@ -1,0 +1,13 @@
+case,baseline_end,optimized_end,baseline_faulty_parts_right,optimized_faulty_parts_right,baseline_diagnosis_right,optimized_diagnosis_right,same_calls_and_outputs
+50,max_steps,failure,1,1,1,1,0
+51,failure,failure,1,1,1,1,1
+56,failure,failure,1,1,1,1,1
+57,failure,failure,1,1,1,1,0
+59,failure,failure,1,1,1,1,1
+68,failure,failure,1,1,1,1,1
+70,failure,failure,1,1,1,1,1
+71,failure,failure,1,1,1,1,1
+76,failure,failure,1,1,1,1,1
+77,failure,failure,1,1,1,1,1
+85,max_steps,max_steps,1,1,0,0,1
+89,max_steps,max_steps,1,1,1,1,1

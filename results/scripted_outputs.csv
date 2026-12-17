@@ -1,0 +1,18 @@
+setting,episode,answers,identical_answers,prediction_files,identical_prediction_files,baseline_copied_gb,optimized_copied_gb
+no deterioration,1,28,28,1,1,1.696,2.073
+no deterioration,2,26,26,1,1,0.302,0.349
+no deterioration,3,12,12,1,1,0.281,0.332
+no deterioration,4,42,42,1,1,2.742,3.246
+no deterioration,5,27,27,1,1,0.536,0.622
+deterioration,1,4,4,1,1,70.662,8.064
+deterioration,2,4,4,1,1,74.049,8.413
+deterioration,3,4,4,1,1,36.614,3.344
+deterioration,4,4,4,1,1,32.387,2.971
+deterioration,5,4,4,1,1,29.256,2.455
+deterioration,6,4,4,1,1,29.256,2.455
+deterioration,7,4,4,1,1,46.406,3.667
+deterioration,8,4,4,1,1,40.081,4.058
+deterioration,9,4,4,1,1,9.098,0.952
+deterioration,10,4,4,1,1,38.826,5.228
+deterioration,11,4,4,1,1,73.866,9.096
+deterioration,12,4,4,1,1,65.322,7.310

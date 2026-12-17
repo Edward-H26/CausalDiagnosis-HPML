@@ -1,7 +1,7 @@
 """The two commands of the episode explorer:
 
     python -m CausalDiagnosis episode_viewer explorer serve --runs <folder> [--port N] [--hidden]
-    python -m CausalDiagnosis episode_viewer explorer export <episode folder> --out <file.html> [--hidden]
+    python -m CausalDiagnosis episode_viewer explorer export <episode folder> --out <file.html> [--hidden] [--label <name>] [--home <address>]
 
 serve starts the explorer for every run folder under --runs on http://127.0.0.1:N/. export writes the page of one episode as
 one HTML file with its style, script and data inline and no network reference, never into the run folder and never inside
@@ -9,7 +9,8 @@ the fork. The page also holds the one JSON file that its Download raw JSON butto
 has its machine paths and the machine name shortened, as the Files tab shortens its copy of a file. --hidden, off by default,
 adds the hidden side (the true combination, the verdict, the hidden log and losses, and in that JSON file every file of the folder
 that the page does not show) for a person who reads the page on their own machine; the page opens with that side switched off
-all the same.
+all the same. --label puts a name into the header and the title of the page, such as the version of the code that played the run.
+--home gives the word Runs at the top the address of a page that lists the exported pages; without it the word is no link.
 """
 import argparse
 import json
@@ -19,6 +20,7 @@ from pathlib import Path
 from CausalDiagnosis.experiments.episode_runners.run_folder_layout import refuse_page_output
 
 STATIC = Path(__file__).resolve().parent / "static"
+PAGE_LABEL, PAGE_HOME = "page-label", "page-home"  # the keys of the label and the home address among the inline files, read by static/app.js
 
 
 def _files(out, hidden):
@@ -34,7 +36,7 @@ def _files(out, hidden):
     return found
 
 
-def export(episode, out_file, hidden=False):
+def export(episode, out_file, hidden=False, label=None, home=None):
     folder, target = Path(episode).resolve(), Path(out_file).resolve()
     refuse_page_output(target)
     if target.is_relative_to(folder.parent):
@@ -46,6 +48,10 @@ def export(episode, out_file, hidden=False):
     # a page that may be passed on carries no machine path or machine name in any text it embeds, the hidden side with the option included
     files = {url: data.shorten_paths(text, folder.parent) for url, text in files.items()}
     files["download.json"] = raw_download.bundle_text(folder.parent, folder, hidden, shorten=True)  # shortened file by file, before it is parsed
+    if label:
+        files[PAGE_LABEL] = label
+    if home:
+        files[PAGE_HOME] = home
     # the JSON element may hold any text but its own closing tag
     payload = json.dumps(files).replace("</", "<\\/")
     html = (STATIC / "index.html").read_text()
@@ -69,6 +75,8 @@ def parser():
     e.add_argument("episode", help="an episode folder of a run, such as <run folder>/seed000015")
     e.add_argument("--out", required=True, help="the HTML file to write, outside the fork and the run folder")
     e.add_argument("--hidden", action="store_true", default=False, help="also put the ground truth into the file")
+    e.add_argument("--label", default=None, help="a name for the header and the title of the page, such as the version of the code that played the run")
+    e.add_argument("--home", default=None, help="the address that Runs at the top opens, such as the page that lists the exported pages")
     return ap
 
 
@@ -78,4 +86,4 @@ def main(argv):
         from . import server  # here and not at module level, as data in export
         server.serve(args.runs, args.port, args.hidden)
     else:
-        print(export(args.episode, args.out, args.hidden))
+        print(export(args.episode, args.out, args.hidden, args.label, args.home))

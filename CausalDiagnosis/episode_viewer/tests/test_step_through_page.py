@@ -3,7 +3,8 @@ the driver writes and episodes of the action server played under a recorded cloc
 repository. The page holds every tool call of the trajectory in order, the hidden side of the episode behind the toggle of the
 ground truth, which is off when the page opens, and no network reference; it is written to --out or to standard output and never
 inside the fork or the run folder. In a browser the page reads on every tab as the public page of the same episode does,
-with no element of the hidden side showing, until the toggle is on. The page draws a thinking charge in exactly the clock
+with no element of the hidden side showing, until the toggle is on, but for the toggle itself, the header note, and the footer
+sentence, which say whether the page can show the ground truth. The page draws a thinking charge in exactly the clock
 modes where the engine charges one, and the charges it draws follow the engine's rule call by call. A call that never reached
 a server leaves the other calls their own lines. The tests assert relations between the page and the episode files, never a
 recorded value."""
@@ -12,6 +13,7 @@ import importlib.util
 import json
 import re
 import subprocess
+from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -103,6 +105,7 @@ import json, sys
 from playwright.sync_api import sync_playwright
 COUNT = "() => [...document.querySelectorAll('#app .hidden-side')].filter(e => e.getClientRects().length > 0).length"
 NOTES = "() => [...document.querySelectorAll('.dl-hidden-note')].map(e => e.innerText)"
+TOGGLE = "() => (document.getElementById('hidden-toggle') || { innerText: null }).innerText"
 
 
 def read(pg, tabs):
@@ -111,7 +114,7 @@ def read(pg, tabs):
         pg.click("#" + tab); pg.wait_for_timeout(250)
         marks += pg.evaluate(COUNT)
         texts[tab] = pg.inner_text("body")
-    return {"marks": marks, "texts": texts, "notes": pg.evaluate(NOTES)}
+    return {"marks": marks, "texts": texts, "notes": pg.evaluate(NOTES), "toggle": pg.evaluate(TOGGLE)}
 
 
 out = {}
@@ -139,11 +142,20 @@ print(json.dumps(out))
 '''
 
 
-def plain_lines(read, tab):
+GROUND_TRUTH_FOOT = " The ground truth loads only when it is switched on."  # the footer sentence of a page with the hidden side (app.js boot)
+TOGGLE_OFF = "Ground truth hidden"  # the words of the toggle while it is off, written here and not read from the page, so that other words fail
+
+
+def plain_lines(read, tab, note):
     """The lines of one tab that do not depend on how the page was written: no blank line, the time the data was read replaced by one
-    word and the rest of its line kept, and no line of the sentence under the title row that a page written with the hidden option adds."""
-    return [re.sub(r"^Data read on \S+ from ", "Data read on TIME from ", line) for line in read["texts"][tab].split("\n")
-            if line.strip() and line not in read["notes"]]
+    word and the rest of its line kept without the footer sentence on the ground truth, no line of the sentence under the title row
+    that a page written with the hidden option adds, and without the one line of the header note, which says whether the page can
+    show the ground truth, and the one line of the toggle, which only a page with the hidden side has."""
+    lines = [re.sub(r"^Data read on \S+ from ", "Data read on TIME from ", line).removesuffix(GROUND_TRUTH_FOOT)
+             for line in read["texts"][tab].split("\n") if line.strip() and line not in read["notes"]]
+    for own in filter(None, (note, read["toggle"])):
+        lines.remove(own)  # one line each: the same words anywhere else on the page stay and fail the comparison
+    return lines
 
 
 def test_the_written_page_reads_as_the_public_page_until_the_toggle_is_on(tmp_path):
@@ -161,15 +173,18 @@ def test_the_written_page_reads_as_the_public_page_until_the_toggle_is_on(tmp_pa
     for width, row in json.loads(done.stdout.strip().splitlines()[-1]).items():
         hidden, bare = row["hidden"], row["public"]
         assert hidden["tabs"] and hidden["tabs"] == bare["tabs"] and not hidden["errors"] and not bare["errors"], (width, hidden["tabs"], bare["tabs"], hidden["errors"], bare["errors"])
-        assert "for people" in hidden["note"], (width, hidden["note"])
+        # the header note says what each page holds: the written page carries the hidden side, the public page none of it
+        assert "can show" in hidden["note"] and "holds no" in bare["note"], (width, hidden["note"], bare["note"])
+        assert hidden["off"]["toggle"] == TOGGLE_OFF and bare["off"]["toggle"] is None, (width, hidden["off"]["toggle"], bare["off"]["toggle"])
         # toggle off, as the page opens: no element of the hidden side shows, and every tab reads as the public page of the episode does
         assert hidden["off"]["marks"] == 0, (width, hidden["off"]["marks"])
         for tab in hidden["tabs"]:
-            here, there = plain_lines(hidden["off"], tab), plain_lines(bare["off"], tab)
-            assert here == there, (width, tab, sorted(set(here) ^ set(there))[:5])
+            here, there = plain_lines(hidden["off"], tab, hidden["note"]), plain_lines(bare["off"], tab, bare["note"])
+            assert here == there, (width, tab, list(Counter(here) - Counter(there))[:5], list(Counter(there) - Counter(here))[:5])
+            assert [page["off"]["texts"][tab].count(GROUND_TRUTH_FOOT) for page in (hidden, bare)] == [1, 0], (width, tab)
         # toggle on: the same selector finds the hidden side and the text changes, so the checks above can fail
         assert hidden["on"]["marks"] > 0, width
-        assert any(plain_lines(hidden["on"], tab) != plain_lines(hidden["off"], tab) for tab in hidden["tabs"]), width
+        assert any(plain_lines(hidden["on"], tab, hidden["note"]) != plain_lines(hidden["off"], tab, hidden["note"]) for tab in hidden["tabs"]), width
 
 
 def test_the_page_draws_thinking_in_exactly_the_clock_modes_where_the_engine_charges_it():

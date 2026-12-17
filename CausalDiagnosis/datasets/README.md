@@ -81,7 +81,7 @@ The question applies to the three datasets of IndustryAssetEQA.
 
 | | |
 |---|---|
-| Rule on the rig | Every dataset is named by its official page and one fetch command, and no dataset file and no file derived from single records enters a repository. Of a run the repository publishes the aggregate tables and no run folder. |
+| Rule on the rig | Every dataset is named by its official page and one fetch command, and no dataset file and no file derived from single records enters the main branch of a repository. Of a run the main branch publishes the aggregate tables and no run folder. |
 | Situation | No official page grants a license for the predictive maintenance files, as question 4 says. A run folder holds questions, observation texts and reference answers. |
 | Option a | Aggregate tables only. |
 | Option b | Aggregate tables, and one row per case and agent with scores and counts, keyed by the case identifier, with no text. The decisions of the matcher per call are not published and enter a report as totals. |

@@ -225,6 +225,8 @@ details.task pre { white-space: pre-wrap; font-family: var(--sans); font-size: 1
 .g-node circle.body { fill: var(--kf); stroke: var(--ks); stroke-width: 2; }
 .g-node text.glyph { fill: var(--ki); font: 700 11px var(--mono); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .g-node text.lbl { fill: var(--ink); font: 11.5px var(--sans); text-anchor: middle; paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.g-node text.lbl.right { text-anchor: start; font-size: 14px; }
+.g-node text.lbl.left { text-anchor: end; font-size: 14px; }
 .g-node.sel circle.body { stroke: var(--sel); stroke-width: 3.5; }
 .g-node:focus { outline: none; }
 .g-node:focus-visible circle.body { stroke: var(--focus); stroke-width: 4; }
@@ -364,7 +366,7 @@ body.figure-page main { padding: 10px 24px 6px; }
 .rr-line .tx { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 .rr-code mark, .fv-code mark { background: var(--k-reads-fill); color: inherit; box-shadow: 0 0 0 1px var(--k-reads-stroke); border-radius: 2px; }
 .rr-fold.folded { max-height: 19em; overflow: hidden; position: relative; }
-.rr-fold.folded::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3em; background: linear-gradient(transparent, var(--panel-2)); }
+.rr-fold.folded::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3em; background: linear-gradient(transparent, var(--panel-2)); pointer-events: none; }
 .rr-more { margin: 4px 8px 8px; }
 .mini { font-size: 12px; padding: 2px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); cursor: pointer; }
 .mini:hover { border-color: var(--ink-2); }
@@ -387,7 +389,6 @@ a.btn { display: inline-block; font-size: 13px; padding: 4px 12px; }
 .face-seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; text-transform: none; letter-spacing: 0; }
 .face-seg button { border: 0; background: var(--panel); padding: 1px 8px; font-size: 12px; cursor: pointer; color: var(--ink-2); }
 .face-seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
-.face-seg button:disabled { cursor: not-allowed; opacity: 0.5; }
 .raw-face { display: flex; flex-direction: column; gap: 8px; min-width: 0; max-height: 640px; overflow: auto; }
 .raw-item > summary { cursor: pointer; font: 600 12px var(--mono); padding: 3px 0; }
 .card.raw-on { background: var(--panel-2); }
@@ -435,7 +436,8 @@ a.btn { display: inline-block; font-size: 13px; padding: 4px 12px; }
 .fl.sel { background: var(--k-reads-fill); }
 .fl .ln { color: var(--muted); text-align: right; padding-right: 8px; text-decoration: none; user-select: none; }
 .fl .tx { white-space: pre-wrap; overflow-wrap: anywhere; }
-.fl .fold { border: 0; background: none; padding: 0; color: var(--muted); cursor: pointer; font-size: 11px; }
+.fl .fold { border: 0; background: none; padding: 0; color: var(--muted); font-size: 11px; }
+.fl button.fold { cursor: pointer; }
 .fl .stepl { font-size: 10.5px; color: var(--focus); text-align: right; padding-right: 4px; }
 .fl .folded-n { color: var(--muted); font-style: italic; }
 .fv-code mark.hit.cur { background: var(--k-orders-fill); box-shadow: 0 0 0 2px var(--k-orders-stroke); }
@@ -725,12 +727,15 @@ dl.rd dl.rd dl.rd > dd { margin: 0 0 2px; }
 .rs-head2 { margin: 4px 0 14px; }
 .r4 .rs-story { font-size: 19px; line-height: 1.45; font-weight: 500; letter-spacing: -0.005em; max-width: 68ch; margin: 0 0 10px; text-wrap: pretty; }
 .rs-facts { display: flex; flex-wrap: wrap; gap: 8px; }
-.fact { font-size: 14px; font-weight: 600; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--panel); font-variant-numeric: tabular-nums; }
+.fact { font-size: 14px; font-weight: 600; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--panel-2); font-variant-numeric: tabular-nums; }
 .fact.f-elim { border-color: var(--k-advice-stroke); color: var(--k-advice-ink); background: var(--k-advice-fill); }
 .fact.f-orders { border-color: var(--k-orders-stroke); color: var(--k-orders-ink); background: var(--k-orders-fill); }
 .fact.f-ok { border-color: #2E7D3A; color: #1F5A28; background: #E3F4E6; }
 .fact.f-bad { border-color: var(--out); color: var(--out); }
 .fact.f-idle { border-color: var(--muted); color: var(--ink-2); background: var(--panel-2); }
+/* only the thinking time opens something, so only it looks like a button */
+.fact:not(.f-think) { border-color: transparent; border-radius: 4px; }
+.fact.f-think { background: var(--panel); }
 .fact.f-think summary { cursor: pointer; }
 .fact.f-think[open] { border-radius: 10px; }
 .fact.f-think .think-open { display: block; font-weight: 400; margin-top: 4px; max-width: 60ch; }
@@ -996,7 +1001,7 @@ table.rdA td { padding: 10px; border-bottom: 1px solid var(--rule-2); vertical-a
 .st-top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
 .st-sentence { margin: 0; font-size: 16px; max-width: 80ch; }
 .vbadge { font-size: 13px; font-weight: 700; padding: 3px 12px; border-radius: 999px; border: 1.5px solid var(--rule); white-space: nowrap; }
-.vbadge.v-off { color: var(--muted); font-weight: 600; }
+.vbadge.v-off { color: var(--muted); font-weight: 600; border-color: transparent; }
 .vbadge.v-pass { color: var(--ok); border-color: var(--ok); }
 .vbadge.v-fail { color: var(--bad); border-color: var(--bad); }
 .st-body { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 16px; align-items: start; }
