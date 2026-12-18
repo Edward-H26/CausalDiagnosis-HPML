@@ -1,0 +1,13 @@
+config,agent,mcp,run,model,episodes,llm_calls,tool_calls,input_tokens,wall_s,requests_per_tool_call,input_tokens_per_tool_call,seconds_per_tool_call,requests_per_episode,mean_other_lines_running,causal_calls,mcp_calls,requests_per_mcp_call,input_tokens_per_mcp_call,seconds_per_mcp_call
+base,agent_as_tool,without,base_agent_as_tool_granite-3_3-8b-instruct_20261207-063635,granite-3.3-8b-instruct,10,968,242,5528835,2276.3,4.0,22846.4,9.406,96.8,4.84,0,242,4.0,22846.4,9.406
+base,agent_as_tool,with,base_agent_as_tool_granite-3_3-8b-instruct_20261207-063632,granite-3.3-8b-instruct,10,618,119,3671473,1603.7,5.1933,30852.7,13.476,61.8,5.0,1,120,5.15,30595.6,13.364
+base,causal,without,base_causal_granite-3_3-8b-instruct_20261207-070815,granite-3.3-8b-instruct,10,189,132,2702663,1653.0,1.4318,20474.7,12.523,18.9,2.37,0,132,1.4318,20474.7,12.523
+base,causal,with,base_causal_granite-3_3-8b-instruct_20261207-070853,granite-3.3-8b-instruct,10,102,127,1187713,1122.4,0.8031,9352.1,8.838,10.2,3.17,34,161,0.6335,7377.1,6.971
+base,plan_execute,without,base_plan_execute_granite-3_3-8b-instruct_20261207-063634,granite-3.3-8b-instruct,10,563,109,2089172,1894.3,5.1651,19166.7,17.379,56.3,5.0,0,109,5.1651,19166.7,17.379
+base,plan_execute,with,base_plan_execute_granite-3_3-8b-instruct_20261207-063631,granite-3.3-8b-instruct,10,637,77,3038956,1859.5,8.2727,39467.0,24.149,63.7,5.0,91,168,3.7917,18089.0,11.068
+real_time,agent_as_tool,without,real_time_agent_as_tool_granite-3_3-8b-instruct_20261207-084225,granite-3.3-8b-instruct,10,773,171,4438821,1256.5,4.5205,25958.0,7.348,77.3,0.0,0,171,4.5205,25958.0,7.348
+real_time,agent_as_tool,with,real_time_agent_as_tool_granite-3_3-8b-instruct_20261207-090405,granite-3.3-8b-instruct,10,969,153,11768288,2203.2,6.3333,76916.9,14.4,96.9,0.0,47,200,4.845,58841.4,11.016
+real_time,causal,without,real_time_causal_granite-3_3-8b-instruct_20261207-113424,granite-3.3-8b-instruct,10,234,505,4560559,1856.2,0.4634,9030.8,3.676,23.4,0.0,0,505,0.4634,9030.8,3.676
+real_time,causal,with,real_time_causal_granite-3_3-8b-instruct_20261207-073622,granite-3.3-8b-instruct,10,214,319,3696749,1831.4,0.6708,11588.6,5.741,21.4,0.0,140,459,0.4662,8053.9,3.99
+real_time,plan_execute,without,real_time_plan_execute_granite-3_3-8b-instruct_20261207-080739,granite-3.3-8b-instruct,10,519,116,2080215,1147.5,4.4741,17932.9,9.892,51.9,0.0,0,116,4.4741,17932.9,9.892
+real_time,plan_execute,with,real_time_plan_execute_granite-3_3-8b-instruct_20261207-082728,granite-3.3-8b-instruct,10,400,101,1629060,850.2,3.9604,16129.3,8.418,40.0,0.0,11,112,3.5714,14545.2,7.591

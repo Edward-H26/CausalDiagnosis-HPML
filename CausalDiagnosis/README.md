@@ -72,7 +72,7 @@ Step 3 prints which of the two policies earned the higher reward.
 The tool servers need no manual start. The runner writes a launcher file beside the files of each episode, and the launcher binds one server process to that episode.
 `uv run causal-diagnosis-mcp-server` starts the CausalDiagnosis MCP without an episode, and then every tool answers with an error.
 
-### Reproduce the diagnosis server timings
+### Reproduce the CausalDiagnosis MCP timings
 
 Use a full Git clone and the data from step 1. From the repository root, run
 `bash CausalDiagnosis/scripts/run_baseline.sh` followed by `bash CausalDiagnosis/scripts/run_optimized.sh`.
@@ -160,6 +160,8 @@ The table only starts the program, so `python -m CausalDiagnosis.<folder>.<modul
 ## Tests
 
 ```bash
+# the dependencies of pyproject.toml and its dev group at the versions of uv.lock: the tests under src import packages that neither the slim environment of the quick start nor requirements.txt holds, and --inexact keeps the packages already installed
+uv sync --frozen --inexact
 python -m pytest src CausalDiagnosis benchmarks scripts/tests -q -p no:cacheprovider
 ```
 

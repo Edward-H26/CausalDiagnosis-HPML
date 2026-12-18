@@ -1,0 +1,117 @@
+\section{Environment}
+\label{app:env}
+
+\subsection{Base Configuration}
+\label{app:env-base}
+The base configuration fixes the state, the readings, and the limits that every layer keeps. The levels of component $j$ form the set $L_j$ (Appendix~\ref{app:task-data}), so the combinations form the set $\mathcal{S}=\prod_{j\in J}L_j$ of \valAppCombos{} elements. The healthy combination $h_0$ holds every component $j$ at its healthy level $h_{0j}$. A call that reaches the environment is a counted call, whether the environment executes or refuses it. A call to the \method{} MCP is not counted and changes no state of the asset. On the base configuration, a work order completes inside its call. Besides the finish of the agent and a failure, an episode ends at the first of its limits, which are the step limit of \valAppMaxSteps{} steps with refused calls included, the horizon of $t_{\max}=\valAppHorizon$ cycles, the budget of Appendix~\ref{app:env-prices}, and the wall-clock limit of \valAppWallS~s that the driver sets for the agent. Both versions of Section~\ref{sec:beforeafter} play all five layers with the declared values of this appendix.
+
+Equation~\eqref{eq:reading} maps every cycle of an episode to a recorded cycle. The length $2V$ is that of the shortest stable block of the rig, so the length of a block reveals no combination. On the rig, $V=\valAppSegment$. A seed fixes the hidden entry offset $\zeta\in\{0,\dots,2V-1\}$, which holds for every combination of the episode and keeps the agent from locating a cycle by its position in the block. The history before cycle zero, which the AssetOpsBench servers serve, holds the $V$ recorded cycles
+\[
+\mathrm{rec}_{h^{\mathrm{start}}}\bigl[(\zeta+k)\bmod 2V\bigr],\qquad k=0,\dots,V-1,
+\]
+of the initial combination $h^{\mathrm{start}}$. Therefore, the history and the episode read disjoint halves of a block. The rig plays one recorded cycle in every cycle that the clock runs, except while a repair stops it, and the counter $\kappa$ allows a returning combination to resume where it stopped. The readings of one combination repeat every $V$ cycles, which the task description states.
+
+At every cycle, the agent and the \method{} MCP hold the same information about the episode. It consists of the public asset profile, the parameters of the rules, and the evidence released up to that cycle, and it holds no draw of the seed. Every answer lists the public events since the previous call, which are the executed and closed work orders, the failures, and the alarms of the sensor groups already read. Level drops, ineffective repairs, and expiries of emergency holds stay hidden. Beyond this information, the driver names the initial combination to the \method{} MCP at its launch. The \method{} MCP uses this name only to leave the recorded block of this combination out of every fit because a fit that had read this block would recognize its readings.
+
+\subsection{Priced Reads and Writes}
+\label{app:env-prices}
+Layer 1 charges a price for every new cycle of evidence and for every repair, within a budget. A read pays only for the cycles that it newly releases, so its price measures new evidence and not calls. The price of an action $a$ is
+\begin{equation}
+\pi(a)=\begin{cases}n_{\mathrm{new}}(a)\,\min\{\pi(g):I(a)\subseteq g\}, & \text{a read},\\ \pi_{\mathrm{part}}(c)+\pi_{\mathrm{repair}}, & \text{an order on } c,\end{cases}
+\label{eq:app-price}
+\end{equation}
+where $n_{\mathrm{new}}(a)$ counts the cycles that the read newly releases, $I(a)$ is the set of channels that it returns, and $\pi(g)$ is the price per cycle of a sensor group $g$ that covers them. From the smallest group to the largest, $\pi(g)$ is \valAppPriceTOne{}, \valAppPriceTTwo{}, and \valAppPriceTThree{}. The part prices $\pi_{\mathrm{part}}(c)$ are \valAppPartCooler{} for the cooler, \valAppPartValve{} for the valve, \valAppPartPump{} for the pump, and \valAppPartAcc{} for the accumulator. The repair charge is $\pi_{\mathrm{repair}}=\valAppRepairCharge$. The budget $B_0=\valAppBudget$ limits only these prices. At cycle $t$, the budget left is $B_t=B_0-\sum_{a}\pi(a)$ over the actions before $t$, and an action whose price exceeds $B_t$ ends the episode. A wrong diagnosis adds the misdiagnosis price $\pi_{\mathrm{mis}}=\valAppMisdiag$ to the cost of the episode, outside the budget. No answer shows this charge, since it would tell the agent that its diagnosis was wrong.
+
+\subsection{Real-Time Clock}
+\label{app:env-clock}
+Layer 2 adds a real-time clock and two time tools, which return the current cycle or wait for the next notification of the environment. The clock advances the cycle $t$ of the episode by the cycles that a wait takes and by the thinking time of the agent. The thinking time has to cover the work of the agent between its calls and none of the time of the infrastructure. The clock measures it in wall-clock seconds against a cursor $\chi$, which starts at the handover of the task to the agent. When counted call $i$ enters its service at instant $\psi^{\mathrm{in}}_i$, it is charged
+\begin{equation}
+\vartheta_i=\bigl\lvert[\chi_{i-1},\psi^{\mathrm{in}}_i]\setminus\mathcal{C}_i\bigr\rvert,
+\label{eq:app-charge}
+\end{equation}
+the seconds since the cursor that lie outside the credited set $\mathcal{C}_i$, and nothing when $\psi^{\mathrm{in}}_i\le\chi_{i-1}$. The credited set holds the first start of every tool server up to its processor time, every failed attempt of a model request, and the writes of the episode trace. It also holds the time inside a call to the \method{} MCP during which no model request of the agent is open. Therefore, the charge contains the generation of the model and the work of the agent between its calls. With $\psi^{\mathrm{out}}_i$ the end of the service and $\vartheta^{\mathrm{cr}}_i$ the processor time of the thread that serves the call, the cursor moves past this processor time,
+\begin{equation}
+\begin{aligned}
+\chi_i=\max\bigl\{&\chi_{i-1},\\
+&\min\{\psi^{\mathrm{out}}_i,\,\max\{\psi^{\mathrm{in}}_i,\chi_{i-1}\}+\vartheta^{\mathrm{cr}}_i\}\bigr\},
+\end{aligned}
+\label{eq:app-cursor}
+\end{equation}
+so the processor time of the service is not charged either.
+
+The charged seconds turn into the $\Delta t_i$ cycles of Section~\ref{sec:workload} with the carry
+\begin{equation}
+\vartheta^{\mathrm{rem}}_i=\vartheta^{\mathrm{rem}}_{i-1}+\vartheta_i-\Delta_{\mathrm{think}}\,\Delta t_i,
+\label{eq:app-clock}
+\end{equation}
+where $\Delta_{\mathrm{think}}=\valNdThinkSPerCycle$~s is the declared thinking time per cycle and $\vartheta^{\mathrm{rem}}_0=0$. Counted call $i$ advances the clock by $\Delta t_i$ cycles before it acts. The carry keeps the rounding from accumulating. It obeys $0\le \vartheta^{\mathrm{rem}}_i<\Delta_{\mathrm{think}}$, and summing $\Delta_{\mathrm{think}}\,\Delta t_i=\vartheta^{\mathrm{rem}}_{i-1}-\vartheta^{\mathrm{rem}}_i+\vartheta_i$ over the first $n$ counted calls cancels every carry but the last,
+\[
+\sum_{i=1}^{n}\Delta t_i=\frac{\sum_{i=1}^{n}\vartheta_i-\vartheta^{\mathrm{rem}}_n}{\Delta_{\mathrm{think}}}=\Bigl\lfloor\frac{\sum_{i=1}^{n}\vartheta_i}{\Delta_{\mathrm{think}}}\Bigr\rfloor,
+\]
+because the left side is a whole number and the carry $\vartheta^{\mathrm{rem}}_n$ is smaller than $\Delta_{\mathrm{think}}$. An episode is thus charged its accumulated thinking time, rounded down once.
+
+In Layer 2, thinking time costs no price but cycles of the horizon, and from Layer 3 on each of these cycles also accrues production loss.
+
+\subsection{Advanced Real-Time Clock}
+\label{app:env-durations}
+Under Layer 3, the time that a fault runs and the time that a repair stops the rig both enter the cost. A read that reaches past the current cycle makes the rig play the cycles that it reaches, at their declared duration. A standard work order no longer completes inside its call. It waits its lead time $t^{\mathrm{lead}}_c$ of \valAppLead{} cycles, and the technician then repairs while the rig stands still for the repair downtime $D_c$ of the component, after which the order closes. In cycles, the repair downtimes $D_c$ are \valAppDownCooler{} for the cooler, \valAppDownValve{} for the valve, \valAppDownPump{} for the pump, and \valAppDownAcc{} for the accumulator. In every cycle $t$, the hidden record of costs accrues the production loss
+\begin{equation}
+\lambda_t=\begin{cases}\lambda_{\mathrm{stop}}, & \text{while a repair stops the rig},\\ \sum_{j\in J}\lambda_j(h_j), & \text{otherwise},\end{cases}
+\label{eq:app-loss}
+\end{equation}
+where $h$ is the combination of cycle $t$ and $\lambda_j(l)$ is the rate of component $j$ at level $l$. Every level below healthy adds \valAppLossPerLevel{} to the rate of a component. The stopped rig accrues $\lambda_{\mathrm{stop}}=\valAppStopRate$ per cycle. The record stays hidden because its rates depend on the hidden levels. A repair of component $c$ thus trades the loss $\lambda_{\mathrm{stop}}D_c$ of the stopped rig against the loss of the fault that it ends.
+
+\subsection{Repair Rules}
+\label{app:env-repair}
+Layer 4 adds the rules that make the order and the grouping of repairs matter. Under a dependency, a repair takes effect only when the components that it depends on are healthy. Therefore, an order on component $c$ that closes at cycle $t$ sets
+\begin{equation}
+h'_c=\begin{cases}h_{0c}, & \text{if } h_d=h_{0d} \text{ for every } d\in\mathrm{dep}(c),\\ h_c, & \text{otherwise},\end{cases}
+\label{eq:app-depend}
+\end{equation}
+where $\mathrm{dep}(c)$ holds the components that $c$ depends on. The second case is an ineffective repair, which is charged as usual. A component that an emergency order holds at its healthy level counts as healthy for this rule. On the rig, the pump depends on the valve and the accumulator, so an order on the pump that closes while either of them is faulty has no effect.
+
+Orders placed back to back share one trip of the technician, so a plan that orders its repairs at once pays one visit charge. Standard orders created one after another, with no other call to the environment between them, form one visit $v$, which pays the visit charge $\pi_{\mathrm{visit}}=\valAppVisit$ with its first order. Neither the thinking time of the agent nor a call to the \method{} MCP breaks such a sequence. Let $v'\subseteq v$ hold the orders of the visit whose repair has not begun, $t_c$ the cycle at which the order on $c$ was created, $t^{\mathrm{lead}}_c$ its lead time, and $D_c$ the repair downtime of $c$. The technician starts these repairs at
+\begin{equation}
+t^{\mathrm{start}}_v=\max\Bigl\{\max_{c\in v'}\bigl(t_c+t^{\mathrm{lead}}_c\bigr),\ t^{\mathrm{run}}_v\Bigr\},
+\label{eq:app-visit}
+\end{equation}
+where $t^{\mathrm{run}}_v$ is the close of the last repair of the visit that has begun, and the term is absent when none has. The technician then repairs the orders of $v'$ back to back by priority, the valve first, then the accumulator, the cooler, and the pump, with ties in the order of creation. The $i$-th of these orders closes at $t^{\mathrm{start}}_v+\sum_{i'\le i}D_{c_{i'}}$. This priority closes the valve and the accumulator before the pump that depends on them, so one visit can repair all three.
+
+An emergency order restores a component only for a declared time, at a surcharge. It forms a visit of its own, and its part price and repair charge are multiplied by the surcharge factor \valAppEmSurcharge. In cycles, its lead time is \valAppEmLead{} and its hold is $t_{\mathrm{hold}}=\valAppEmHold$. Its close at cycle $t$, under the condition of Equation~\eqref{eq:app-depend}, sets $h_c$ to $h_{0c}$ and stores the hold $m_c=(l_{\mathrm{ret}},\,t+t_{\mathrm{hold}})$. Here $l_{\mathrm{ret}}$ is the level that the hold replaces, or the stored level when $c$ is already held. At cycle $t+t_{\mathrm{hold}}$, the component returns to $l_{\mathrm{ret}}$, unless an effective standard order on it has closed or a level drop has cleared $m_c$ first. An emergency order thus buys time for a standard repair at a higher price.
+
+Layer 4 also releases a repair manual and, through the tool \texttt{list\_workorders}, the maintenance history, which gives the agent evidence from before cycle zero. Before the episode, each component has one past work order with probability $\xi_{\mathrm{healthy}}=\valAppHistPHealthy$ when it is healthy at the start and $\xi_{\mathrm{degraded}}=\valAppHistPDegraded$ otherwise. The order closed a number of cycles before cycle zero that is drawn uniformly between $t^{\mathrm{age}}_{\min}=\valAppHistAgeMin$ and $t^{\mathrm{age}}_{\max}=\valAppHistAgeMax$. Both kinds share this window, so the age of an entry reveals no condition. The history term of the prior of Equation~\eqref{eq:filter} is the likelihood of the released history under this rule,
+\begin{equation}
+L_{\mathrm{hist}}(h)=\prod_{j\in J}\bigl(1-\xi_j(h)\bigr)^{1-n^{\mathrm{hist}}_j}\Bigl(\frac{\xi_j(h)}{n_{\mathrm{age}}}\Bigr)^{n^{\mathrm{hist}}_j},
+\label{eq:app-hist}
+\end{equation}
+where $\xi_j(h)$ is $\xi_{\mathrm{healthy}}$ when $h_j=h_{0j}$ and $\xi_{\mathrm{degraded}}$ otherwise, $n^{\mathrm{hist}}_j$ is one when the history lists an entry for $j$ and zero otherwise, and $n_{\mathrm{age}}=t^{\mathrm{age}}_{\max}-t^{\mathrm{age}}_{\min}+1$ is the number of ages in the window. A missing entry has probability $1-\xi_j(h)$. An entry of one given age has probability $\xi_j(h)$ times the probability $1/n_{\mathrm{age}}$ of this age. The draws of the components are independent, so their probabilities multiply. The factor of the age is the same for every $h$, so it cancels when the prior is normalized. A history with an entry outside the window has likelihood zero.
+
+\subsection{Deterioration and Failure}
+\label{app:env-failure}
+Layer 5 changes the rig without the agent and makes a component at its worst level fail, so waiting costs more the longer it lasts. Under the random hazard, every component that is not at its worst level drops one level in a cycle with the probability $q_j$ of Equation~\eqref{eq:drop}, independently of the other components. Therefore, the hazard moves the rig from combination $h$ to $h'$ with probability
+\begin{equation}
+K^{\mathrm{haz}}(h,h')=\prod_{j\in\mathcal{D}}q_j(h_j)\prod_{j\in\mathcal{A}\setminus\mathcal{D}}\bigl(1-q_j(h_j)\bigr),
+\label{eq:app-hazard}
+\end{equation}
+where $\mathcal{A}$ is the set of components that are not at their worst level in $h$ and $\mathcal{D}\subseteq\mathcal{A}$ the set of components that are one level lower in $h'$. Expanding a product over $\mathcal{A}$ shows that the probabilities of all sets $\mathcal{D}$ sum to one,
+\[
+\sum_{\mathcal{D}\subseteq\mathcal{A}}\,\prod_{j\in\mathcal{D}}q_j\prod_{j\in\mathcal{A}\setminus\mathcal{D}}(1-q_j)=\prod_{j\in\mathcal{A}}\bigl(q_j+(1-q_j)\bigr)=1.
+\]
+The declared rates are $q_0=\valAppHazardBase$ and $\eta=\valAppHazardDepth$. At these rates, $q_0(1+\eta\,\delta_j(h_j))$ stays below one at every level, so the minimum of Equation~\eqref{eq:drop} never binds. A uniform draw that the seed fixes for every cycle and component decides whether the component drops in that cycle. A drop ends a hold on its component.
+
+The fixed schedule of level drops, the other form of deterioration, is off in the runs of Section~\ref{sec:beforeafter}, so $p_{\mathrm{sched}}$ equals one in Equation~\eqref{eq:filter}. When it is on, it draws a declared number of components, the healthy ones first. A drawn component takes the $k$-th level below its starting level at cycle $\tau+(k-1)\,\iota$, with $\tau$ uniform on a declared window and $\iota$ a declared interval.
+
+The failure rule bounds how long a fault can wait for its repair. The environment counts the consecutive cycles of component $j$ at its worst level, and the count after the closes of cycle $t$ is
+\begin{equation}
+n^{\mathrm{w}}_j(t)=\begin{cases}n^{\mathrm{w}}_j(t-1)+1, & \text{if } h_j \text{ is at its worst level},\\ 0, & \text{otherwise}.\end{cases}
+\label{eq:app-fail}
+\end{equation}
+Component $j$ fails at the first cycle with $n^{\mathrm{w}}_j(t)\ge\tau_F$, where $\tau_F=\valAppFailPatience$, whether or not an order on it is open. The failure adds the failure penalty $\pi_{\mathrm{fail}}=\valAppFailPenalty$ to the cost and ends the episode. A component $j$ that reaches its worst level at cycle $t^{\mathrm{worst}}_j$ and stays there thus fails at $t_{\mathrm{fail}}=t^{\mathrm{worst}}_j+\tau_F-1$. At a cycle $t\ge t^{\mathrm{worst}}_j$ of this run, Equation~\eqref{eq:app-fail} gives the count $n^{\mathrm{w}}_j(t)=t-t^{\mathrm{worst}}_j+1$, which first reaches $\tau_F$ at $t_{\mathrm{fail}}$. Only an effective repair or an emergency hold takes the component off its worst level and restarts the count. Since the closes of a cycle precede its failure check (Appendix~\ref{app:env-order}), a repair averts the failure exactly when its close restores the component at a cycle $t\le t_{\mathrm{fail}}$.
+
+\subsection{Order Within a Cycle}
+\label{app:env-order}
+Several rules can act in one cycle, so the environment applies them in a fixed order. Each cycle first applies the expiry of emergency holds, the scheduled drops, and the random drops. It then closes and starts repairs by priority, plays one recorded cycle unless a repair stops the rig, accrues production loss, and checks for failures. A repair that ends with the cycle closes at its end.
+
+\subsection{Assumptions}
+\label{app:env-assumptions}
+The replay of recorded cycles rests on assumptions that the recordings cannot confirm. The recorded condition levels count as the true hidden state of a cycle, so a mislabeled cycle would be scored against a wrong truth. The stable cycles of a combination stand for that combination at any time of an episode. Therefore, a rig whose readings drift within a combination over hours or days would look different from the replay. The $V$ cycles that Equation~\eqref{eq:reading} repeats stand for the rig that runs on in one combination, so an agent that reads more cycles than this window holds sees exact repeats, which a real rig does not show. The recordings of a combination do not depend on the path that reached it. A repair takes effect all at once when its work order closes, so transients, hysteresis, a gradual recovery, and a partial repair are absent from the replay. A component drops one recorded level at a time. The rates of the drops are design values and the data hold no failure, so when a drop or a failure occurs is a design choice and not a measurement. The entry offsets of a combination are different views of one recorded block, so the cases of one combination share their recordings and are not independent rigs. Every cost, delay, and comparison holds for the declared values of this appendix alone. None of these assumptions rests on a property of the hydraulic rig, so they apply to any asset whose data are recordings under known component conditions.

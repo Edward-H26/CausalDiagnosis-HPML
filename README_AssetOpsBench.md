@@ -111,7 +111,7 @@ The `src/` directory contains MCP servers and a plan-execute runner built on the
 
 ## CausalDiagnosis
 
-This fork adds CausalDiagnosis, an industrial environment for language-model agents in which an agent finds the hidden faults of an asset and restores it with tools that cost money and take time. Its code lives in [CausalDiagnosis/](CausalDiagnosis/README.md), whose README is the place to start: the architecture, the quick start and every command. Outside that folder the fork adds `THIRD_PARTY_NOTICES.md`, the root `conftest.py` and `scripts/tests/test_check_env_templates.py`, and it changes `pyproject.toml`, `uv.lock`, `scripts/check_env_templates.py`, the settings of the pre-commit hooks and of the secret scan, and files of IBM's code under `src/`.
+This fork adds CausalDiagnosis, an industrial environment for language-model agents in which an agent finds the hidden faults of an asset and restores it with tools that cost money and take time. Its code lives in [CausalDiagnosis/](CausalDiagnosis/README.md), whose README is the place to start: the architecture, the quick start and the commands. Outside that folder the fork adds `THIRD_PARTY_NOTICES.md`, the root `conftest.py` and `scripts/tests/test_check_env_templates.py`, and it changes `pyproject.toml`, `uv.lock`, `scripts/check_env_templates.py`, the settings of the pre-commit hooks and of the secret scan, and files of IBM's code under `src/`.
 
 | Folder | What lives there |
 | --- | --- |

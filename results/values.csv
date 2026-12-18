@@ -1,24 +1,24 @@
 name,value,shown,unit,description,source
-P1_B,9.1,9.1,s,"mean seconds per episode in the diagnosis server, preset base","baseline_by_configuration.csv, mean of diagnosis_server_s of base"
-P2_B,4.9,4.9,s,"mean seconds per episode in the diagnosis server, preset priced","baseline_by_configuration.csv, mean of diagnosis_server_s of priced"
-P3_B,22.2,22,s,"mean seconds per episode in the diagnosis server, preset real_time","baseline_by_configuration.csv, mean of diagnosis_server_s of real_time"
-P4_B,24.6,25,s,"mean seconds per episode in the diagnosis server, preset advanced_real_time","baseline_by_configuration.csv, mean of diagnosis_server_s of advanced_real_time"
-P5_B,22.2,22,s,"mean seconds per episode in the diagnosis server, preset repair_rules","baseline_by_configuration.csv, mean of diagnosis_server_s of repair_rules"
-P6_B,216.8,217,s,"mean seconds per episode in the diagnosis server, preset deterioration","baseline_by_configuration.csv, mean of diagnosis_server_s of deterioration"
+P1_B,9.1,9.1,s,"mean seconds per episode in the CausalDiagnosis MCP, preset base","baseline_by_configuration.csv, mean of diagnosis_server_s of base"
+P2_B,4.9,4.9,s,"mean seconds per episode in the CausalDiagnosis MCP, preset priced","baseline_by_configuration.csv, mean of diagnosis_server_s of priced"
+P3_B,22.2,22,s,"mean seconds per episode in the CausalDiagnosis MCP, preset real_time","baseline_by_configuration.csv, mean of diagnosis_server_s of real_time"
+P4_B,24.6,25,s,"mean seconds per episode in the CausalDiagnosis MCP, preset advanced_real_time","baseline_by_configuration.csv, mean of diagnosis_server_s of advanced_real_time"
+P5_B,22.2,22,s,"mean seconds per episode in the CausalDiagnosis MCP, preset repair_rules","baseline_by_configuration.csv, mean of diagnosis_server_s of repair_rules"
+P6_B,216.8,217,s,"mean seconds per episode in the CausalDiagnosis MCP, preset deterioration","baseline_by_configuration.csv, mean of diagnosis_server_s of deterioration"
 N_SCRIPTED,12,12,count,scripted episodes with deterioration,"server_timing_episodes.csv, rows"
-SRV12_B,233.5,234,s,"diagnosis server seconds, total of the scripted episodes with deterioration, baseline, mean of two runs","server_timing_episodes.csv, mean of the column sums of baseline_run_1_s and baseline_run_2_s"
-SRV12_O,66.9,67,s,"the same, optimized server","server_timing_episodes.csv, mean of the column sums of optimized_run_1_s and optimized_run_2_s"
+SRV12_B,233.5,234,s,"CausalDiagnosis MCP seconds, total of the scripted episodes with deterioration, baseline, mean of two runs","server_timing_episodes.csv, mean of the column sums of baseline_run_1_s and baseline_run_2_s"
+SRV12_O,66.9,67,s,"the same, optimized CausalDiagnosis MCP","server_timing_episodes.csv, mean of the column sums of optimized_run_1_s and optimized_run_2_s"
 GB_B,545.8,546,GB,"gigabytes of arrays that the filter copies in the 12 scripted episodes with deterioration, baseline","scripted_outputs.csv, sum of baseline_copied_gb with deterioration"
-GB_O,58,58,GB,"the same, optimized server","scripted_outputs.csv, sum of optimized_copied_gb with deterioration"
-NW_B,135.1,135,s,"diagnosis server seconds, total of the scripted episodes without deterioration, baseline, mean of two runs","server_timing_runs.csv, mean of server_s of the two baseline runs without deterioration"
-NW_O,95.5,96,s,"the same, optimized server","server_timing_runs.csv, mean of server_s of the two optimized runs without deterioration"
-SRV12_CUT,71.3490364025696,71,percent,percent by which the server time of the scripted episodes with deterioration falls,100 - 100 * SRV12_O / SRV12_B
-NW_CUT,29.311621021465584,29,percent,percent by which the server time of the scripted episodes without deterioration falls,100 - 100 * NW_O / NW_B
+GB_O,58,58,GB,"the same, optimized CausalDiagnosis MCP","scripted_outputs.csv, sum of optimized_copied_gb with deterioration"
+NW_B,135.1,135,s,"CausalDiagnosis MCP seconds, total of the scripted episodes without deterioration, baseline, mean of two runs","server_timing_runs.csv, mean of server_s of the two baseline runs without deterioration"
+NW_O,95.5,96,s,"the same, optimized CausalDiagnosis MCP","server_timing_runs.csv, mean of server_s of the two optimized runs without deterioration"
+SRV12_CUT,71.3490364025696,71,percent,percent by which the CausalDiagnosis MCP time of the scripted episodes with deterioration falls,100 - 100 * SRV12_O / SRV12_B
+NW_CUT,29.311621021465584,29,percent,percent by which the CausalDiagnosis MCP time of the scripted episodes without deterioration falls,100 - 100 * NW_O / NW_B
 GB_CUT,89.37339684866251,89,percent,percent by which the array bytes copied in the same episodes fall,100 - 100 * GB_O / GB_B
 N_NOWEAR,5,5,count,scripted episodes without deterioration,"server_timing_runs.csv, episodes of the runs without deterioration (the compared prediction files less the 12 with deterioration, one per episode)"
-OUT_ANS,183,183,count,"answers of the diagnosis server compared between the baseline server and the server with the first two changes, all identical","scripted_outputs.csv, sum of identical_answers"
-OUT_PRED,17,17,count,"prediction files compared between the baseline server and the server with the first two changes, all identical","scripted_outputs.csv, sum of identical_prediction_files"
-OUT_ALL,200,200,count,"outputs compared between the baseline server and the server with the first two changes, all identical",OUT_ANS + OUT_PRED
+OUT_ANS,183,183,count,"answers of the CausalDiagnosis MCP compared between the baseline CausalDiagnosis MCP and the CausalDiagnosis MCP with the first two changes, all identical","scripted_outputs.csv, sum of identical_answers"
+OUT_PRED,17,17,count,"prediction files compared between the baseline CausalDiagnosis MCP and the CausalDiagnosis MCP with the first two changes, all identical","scripted_outputs.csv, sum of identical_prediction_files"
+OUT_ALL,200,200,count,"outputs compared between the baseline CausalDiagnosis MCP and the CausalDiagnosis MCP with the first two changes, all identical",OUT_ANS + OUT_PRED
 IBM_REQ_MIN,3.5714285714285716,3.6,ratio,fewest model requests per tool call of the two agents released with AssetOpsBench,"requests_per_tool_call.csv, smallest model_requests_per_tool_call of plan_execute and agent_as_tool"
 IBM_REQ_MAX,5.165137614678899,5.2,ratio,most model requests per tool call of the two agents released with AssetOpsBench,"requests_per_tool_call.csv, largest model_requests_per_tool_call of plan_execute and agent_as_tool"
 OURS_REQ_MIN,0.4633663366336634,0.5,ratio,fewest model requests per tool call of the CausalDiagnosis agent,"requests_per_tool_call.csv, smallest model_requests_per_tool_call of causal"
@@ -30,6 +30,9 @@ SPEC_SAME,59,,count,replies the same with and without speculative decoding,"spec
 SPEC_DIFF,41,41,count,replies that differ with speculative decoding,SPEC_N - SPEC_SAME
 JUDGE_CALLS,5,5,count,judge calls per episode in the protocol of AssetOpsBench,"CausalDiagnosis/frameworks/AssetOpsBench/LLM_Judges/episode_judge.py, PROTOCOLS[""paper""]"
 JUDGE_TEMP,0.3,0.3,ratio,sampling temperature of each judge call,"CausalDiagnosis/frameworks/AssetOpsBench/LLM_Judges/episode_judge.py, PROTOCOLS[""paper""]"
+OPENING_MINUTES_MIN,37.4,37,minutes,fewest minutes of opening checks of a run on the A100 machine,"the job logs of the runs on the A100 machine, as recorded"
+OPENING_MINUTES_MAX,39.3,39,minutes,most minutes of opening checks of a run on the A100 machine,"the job logs of the runs on the A100 machine, as recorded"
+OPENING_MODEL_REQUESTS,2,2,count,"model requests that each run on the A100 machine sends in its opening checks, before its timed episodes","the job logs of the runs on the A100 machine, as recorded"
 HEAD_EP_BEFORE,453.49166666666673,453,s,mean seconds of a Baseline episode on the 12 test cases,"test_cases_episodes.csv, mean of total_s of the Baseline"
 HEAD_EP_AFTER,249.36666666666667,249,s,mean seconds of an Optimized episode on the same 12 test cases,"test_cases_episodes.csv, mean of total_s of the Optimized version"
 HEAD_EP_CUT,45.01185247799483,45,percent,"percent by which the mean episode of the Optimized version lies below that of the Baseline, 12 test cases","test_cases_episodes.csv, 100 - 100 x the two means of total_s"
@@ -37,50 +40,96 @@ HEAD_EP_CUT_LO,40.97647962070088,41,percent,lower end of the 95% percentile boot
 HEAD_EP_CUT_HI,49.680092100771894,50,percent,upper end of the 95% percentile bootstrap interval of HEAD_EP_CUT over the paired test cases,"test_cases_episodes.csv, paired percentile bootstrap of total_s over the test cases, 10000 resamples with seed 0"
 HEAD_EP_N,12,12,count,test cases that the Baseline and the Optimized version play,"test_cases_episodes.csv, rows of one version"
 HEAD_EP_SAME,10,10,count,test cases in which the two versions send the same model requests with the same input tokens,"test_cases_episodes.csv, the cases whose model_requests and input_tokens are equal in both versions"
-HEAD_SRV_BEFORE,249.28316833949899,249,s,"mean seconds of a Baseline episode in the diagnosis server, 12 test cases","test_cases_episodes.csv, mean of diagnosis_server_s of the Baseline"
+HEAD_SRV_BEFORE,249.28316833949899,249,s,"mean seconds of a Baseline episode in the CausalDiagnosis MCP, 12 test cases","test_cases_episodes.csv, mean of diagnosis_server_s of the Baseline"
 HEAD_SRV_AFTER,74.4656838444998,74,s,"the same, Optimized version","test_cases_episodes.csv, mean of diagnosis_server_s of the Optimized version"
-HEAD_SRV_CUT,70.12807389262443,70,percent,"percent by which the server time per episode of the Optimized version lies below that of the Baseline, 12 test cases","test_cases_episodes.csv, 100 - 100 x the two means of diagnosis_server_s"
+HEAD_SRV_CUT,70.12807389262443,70,percent,"percent by which the CausalDiagnosis MCP time per episode of the Optimized version lies below that of the Baseline, 12 test cases","test_cases_episodes.csv, 100 - 100 x the two means of diagnosis_server_s"
 HEAD_SRV_CUT_LO,62.74961866561832,63,percent,lower end of the 95% percentile bootstrap interval of HEAD_SRV_CUT over the paired test cases,"test_cases_episodes.csv, paired percentile bootstrap of diagnosis_server_s over the test cases, 10000 resamples with seed 0"
 HEAD_SRV_CUT_HI,73.29613191795367,73,percent,upper end of the 95% percentile bootstrap interval of HEAD_SRV_CUT over the paired test cases,"test_cases_episodes.csv, paired percentile bootstrap of diagnosis_server_s over the test cases, 10000 resamples with seed 0"
 SENS_EP_CUT,42.587089695528945,43,percent,"percent by which the mean episode of the Optimized version lies below that of the Baseline, the test cases of HEAD_EP_SAME","test_cases_episodes.csv, 100 - 100 x the two means of total_s without the cases of HEAD_EP_DIFF_STARTS"
 SENS_EP_CUT_LO,39.346607446958615,39,percent,lower end of the 95% percentile bootstrap interval of SENS_EP_CUT over the paired test cases,"test_cases_episodes.csv, paired percentile bootstrap of total_s over the test cases, 10000 resamples with seed 0"
 SENS_EP_CUT_HI,46.37039381674134,46,percent,upper end of the 95% percentile bootstrap interval of SENS_EP_CUT over the paired test cases,"test_cases_episodes.csv, paired percentile bootstrap of total_s over the test cases, 10000 resamples with seed 0"
+ABL_MODEL_ONCE_CUT,11.385781083321362,11,percent,"percent by which the CausalDiagnosis MCP seconds per episode fall when each sensor model is built once, jointly with the end of the padding, practice cases in one session","sensor_model_timing.csv, 100 - mean of with_change_s over mean of without_change_s x 100"
+ABL_MODEL_ONCE_CUT_LO,9.395716344961953,9,percent,lower end of the 95% percentile bootstrap interval of ABL_MODEL_ONCE_CUT over the paired practice cases,"sensor_model_timing.csv, paired percentile bootstrap over the practice cases, 10000 resamples with seed 0"
+ABL_MODEL_ONCE_CUT_HI,13.175535650808538,13,percent,upper end of the 95% percentile bootstrap interval of ABL_MODEL_ONCE_CUT over the paired practice cases,"sensor_model_timing.csv, paired percentile bootstrap over the practice cases, 10000 resamples with seed 0"
+ABL_MODEL_ONCE_N,10,10,count,"practice cases that the Optimized version played without and with the change that builds each sensor model once, in one session","sensor_model_timing.csv, rows"
 CI_LEVEL,95.0,95,percent,level of the percentile bootstrap intervals of the report in percent,"the paired percentile bootstrap of the report, its level as recorded"
 HEAD_EP_DIFF_STARTS,50 and 57,50 and 57,text,test cases in which the two versions take different steps,"test_cases_episodes.csv, the cases whose model_requests or input_tokens differ between the versions"
 PAIR_EP_BEFORE,453.49166666666673,,s,mean seconds of a Baseline episode on the 12 test cases,"test_cases_episodes.csv, mean of total_s of the Baseline"
-PAIR_SRV_BEFORE,249.28316833949899,,s,"mean seconds of a Baseline episode in the diagnosis server, 12 test cases","test_cases_episodes.csv, mean of diagnosis_server_s of the Baseline"
+PAIR_SRV_BEFORE,249.28316833949899,,s,"mean seconds of a Baseline episode in the CausalDiagnosis MCP, 12 test cases","test_cases_episodes.csv, mean of diagnosis_server_s of the Baseline"
 PAIR_LLM_BEFORE,168.72688603401184,169,s,"mean seconds of a Baseline episode in the language model, 12 test cases","test_cases_episodes.csv, mean of model_s of the Baseline"
 PAIR_LLM_AFTER,139.60783817370734,140,s,"the same, Optimized version","test_cases_episodes.csv, mean of model_s of the Optimized version"
 PAIR_START_BEFORE,24.821090420087177,25,s,"mean seconds of a Baseline episode spent starting the servers, 12 test cases","test_cases_episodes.csv, mean of server_starts_s of the Baseline"
-PAIR_EP_MIN_BEFORE,252.5,252,s,"shortest Baseline episode, 12 test cases","test_cases_episodes.csv, smallest total_s of the Baseline"
-PAIR_EP_MAX_BEFORE,880.8,881,s,"longest Baseline episode, 12 test cases","test_cases_episodes.csv, largest total_s of the Baseline"
+PAIR_EP_MIN_BEFORE,252.5,252.5,s,"shortest Baseline episode, 12 test cases","test_cases_episodes.csv, smallest total_s of the Baseline"
+PAIR_EP_MAX_BEFORE,880.8,880.8,s,"longest Baseline episode, 12 test cases","test_cases_episodes.csv, largest total_s of the Baseline"
 PAIR_GPU_BUSY_BEFORE,34.42026289347138,34,percent,"percent of a Baseline episode in which the GPU is busy, mean of the 12 test cases","test_cases_episodes.csv, mean of gpu_busy_percent of the Baseline"
 PAIR_GPU_BUSY_AFTER,53.17832635917053,53,percent,"the same, Optimized version","test_cases_episodes.csv, mean of gpu_busy_percent of the Optimized version"
-PAIR_CALL1_BEFORE,6.524601779500093,6.5,s,"mean seconds of the first call to the diagnosis server in a Baseline episode, 12 test cases","test_cases_server_calls.csv, mean of first_call_s"
-PAIR_CALLN_BEFORE,25.527087143333574,25.5,s,"mean seconds of the last call to the diagnosis server in a Baseline episode, 12 test cases","test_cases_server_calls.csv, mean of last_call_s"
-PAIR_SRV_SHARE_BEFORE,54.969735204138026,55,percent,"percent of a Baseline episode in the diagnosis server, 12 test cases",PAIR_SRV_BEFORE / PAIR_EP_BEFORE * 100
+PAIR_CALL1_BEFORE,6.524601779500093,6.5,s,"mean seconds of the first call to the CausalDiagnosis MCP in a Baseline episode, 12 test cases","test_cases_server_calls.csv, mean of first_call_s"
+PAIR_CALLN_BEFORE,25.527087143333574,25.5,s,"mean seconds of the last call to the CausalDiagnosis MCP in a Baseline episode, 12 test cases","test_cases_server_calls.csv, mean of last_call_s"
+PAIR_SAME_EP_BEFORE,437.48,,s,"mean seconds of an episode of the Baseline, the test cases of HEAD_EP_SAME","test_cases_episodes.csv, mean of total_s of the Baseline without the cases of HEAD_EP_DIFF_STARTS"
+PAIR_SAME_EP_AFTER,251.17,,s,"mean seconds of an episode of the Optimized version, the test cases of HEAD_EP_SAME","test_cases_episodes.csv, mean of total_s of the Optimized version without the cases of HEAD_EP_DIFF_STARTS"
+PAIR_SAME_EP_X2,1.741768523310905,1.74,times,"mean episode of the Baseline over that of the Optimized version, the test cases of HEAD_EP_SAME",PAIR_SAME_EP_BEFORE / PAIR_SAME_EP_AFTER
+PAIR_SRV_SHARE_BEFORE,54.969735204138026,55,percent,"percent of a Baseline episode in the CausalDiagnosis MCP, 12 test cases",PAIR_SRV_BEFORE / PAIR_EP_BEFORE * 100
 PAIR_LLM_SHARE_BEFORE,37.20617123446116,37,percent,"percent of a Baseline episode in the language model, 12 test cases",PAIR_LLM_BEFORE / PAIR_EP_BEFORE * 100
 ASYNC_MAX_S,0.95076,0.95,s,"most seconds that asynchronous MCP can save on average per episode: the mean first ranking over the episodes, the larger of two repeats, and only when a ranking falls in the same turn as the orientation request of the model","async_first_ranking.csv, largest first_ranking_s"
 CORES_CPUS,8,8,count,cores of the cluster node of the several-cores timing,the cores that the job of the several-cores timing asked for
-CORES_THR_LO_S,201.37,,s,"diagnosis server seconds of the 12 recorded episodes of the preliminary experiment with that setting, timed on the cores of a cluster node on an earlier tree, mean of two runs","several_cores_timing.csv, mean of run_1_s and run_2_s"
-CORES_THR_HI_S,200.015,,s,"diagnosis server seconds of the 12 recorded episodes of the preliminary experiment with that setting, timed on the cores of a cluster node on an earlier tree, mean of two runs","several_cores_timing.csv, mean of run_1_s and run_2_s"
-CORES_BASE_S,216.555,,s,"diagnosis server seconds of the 12 recorded episodes of the preliminary experiment with one worker, timed on the cores of a cluster node on an earlier tree, mean of two runs","several_cores_timing.csv, mean of the baseline row"
+CORES_THR_LO_S,201.37,,s,"CausalDiagnosis MCP seconds of the 12 recorded episodes of the preliminary experiment with that setting, timed on the cores of a cluster node on a tree after the Optimized version, mean of two runs","several_cores_timing.csv, mean of run_1_s and run_2_s"
+CORES_THR_HI_S,200.015,,s,"CausalDiagnosis MCP seconds of the 12 recorded episodes of the preliminary experiment with that setting, timed on the cores of a cluster node on a tree after the Optimized version, mean of two runs","several_cores_timing.csv, mean of run_1_s and run_2_s"
+CORES_BASE_S,216.555,,s,"CausalDiagnosis MCP seconds of the 12 recorded episodes of the preliminary experiment with one worker, timed on the cores of a cluster node on a tree after the Optimized version, mean of two runs","several_cores_timing.csv, mean of the baseline row"
 CORES_N,12,,count,episodes of the several-cores timing,"baseline_episodes.csv, rows, the episodes that the timing replays"
 CORES_S_4T,1.2654166666666669,1.3,s,seconds that the worker pool saves on average per episode with the slower of its two fastest settings,(CORES_BASE_S - CORES_THR_LO_S) / CORES_N
 CORES_S_8T,1.378333333333335,1.4,s,seconds that the worker pool saves on average per episode with the faster of its two fastest settings,(CORES_BASE_S - CORES_THR_HI_S) / CORES_N
-WALKS_TOTAL_S,4.36,,s,"most seconds that one repair plan per core saves over the 12 recorded episodes of the preliminary experiment, at any core count",a meter of the walks of the repair plans in a replay of the 12 recorded episodes of the preliminary experiment on one worker
+WALKS_TOTAL_S,4.36,,s,"most seconds that one repair plan per core saves over the 12 recorded episodes of the preliminary experiment, at any core count",a meter of the walks of the repair plans in a replay of the 12 recorded episodes of the preliminary experiment with one worker on a laptop
 WALKS_N,12,,count,episodes of the meter of the plan walks,the same meter
 WALKS_MAX_S,0.36333333333333334,0.4,s,most seconds that one repair plan per core saves on average per episode,WALKS_TOTAL_S / WALKS_N
+CORES_THR_HI_X2,1.0826937979651527,1.08,times,times faster the CausalDiagnosis MCP is with the faster of the two fastest settings of the worker pool than with one worker,CORES_BASE_S / CORES_THR_HI_S
 HEAD_EP_SAME_CALLS,10,10,count,"test cases in which the two versions make the same tool calls (server, tool, arguments) and receive the same outputs","test_cases_outcomes.csv, sum of same_calls_and_outputs"
 PAIR_DIAG_RIGHT_BEFORE,11,11,count,"test cases whose diagnosis is correct, the same cases in both versions","test_cases_outcomes.csv, sum of baseline_diagnosis_right"
+PAIR_DIAG_RIGHT_AFTER,11,11,count,"the same, Optimized version","test_cases_outcomes.csv, sum of optimized_diagnosis_right"
 PAIR_FAULTSET_RIGHT_BEFORE,12,12,count,"test cases whose set of faulty parts is right, the same cases in both versions","test_cases_outcomes.csv, sum of baseline_faulty_parts_right"
+PAIR_FAULTSET_RIGHT_AFTER,12,12,count,"the same, Optimized version","test_cases_outcomes.csv, sum of optimized_faulty_parts_right"
 PAIR_END_FAILURE_BEFORE,9,9,count,Baseline episodes of the 12 test cases that end with a part failing,"test_cases_outcomes.csv, rows with baseline_end failure"
 PAIR_END_FAILURE_AFTER,10,10,count,"the same, Optimized version","test_cases_outcomes.csv, rows with optimized_end failure"
 PAIR_END_STEPS_BEFORE,3,3,count,Baseline episodes of the 12 test cases that end at the step limit,"test_cases_outcomes.csv, rows with baseline_end max_steps"
 PAIR_END_STEPS_AFTER,2,2,count,"the same, Optimized version","test_cases_outcomes.csv, rows with optimized_end max_steps"
-RUN2_SHORTER_MIN,10.339943342776202,10,percent,"smallest percent by which the second run of a server is shorter than its first, scripted episodes with deterioration","server_timing_runs.csv, (first server_s - second server_s) / first server_s of each server"
-RUN2_SHORTER_MAX,15.739644970414203,16,percent,"largest percent by which the second run of a server is shorter than its first, scripted episodes with deterioration","server_timing_runs.csv, (first server_s - second server_s) / first server_s of each server"
+AZ_MCP_N,12,12,count,test cases played on the base configuration with the CausalDiagnosis MCP,"no_mcp_outcomes.csv, rows with the CausalDiagnosis MCP"
+AZ_MCP_PASS,12,12,count,test cases that pass on the base configuration with the CausalDiagnosis MCP,"no_mcp_outcomes.csv, sum of passed with the CausalDiagnosis MCP"
+AZ_HINT_N,10,10,count,"test cases played on the base configuration without the CausalDiagnosis MCP, with the reference table and the classifier hint","no_mcp_outcomes.csv, rows without it, reference table and classifier hint"
+AZ_HINT_PASS,5,5,count,"test cases that pass on the base configuration without the CausalDiagnosis MCP, with the reference table and the classifier hint","no_mcp_outcomes.csv, sum of passed without it, reference table and classifier hint"
+PAIR_GPU_MEM_GB_BEFORE,71.046875,71,GiB,"largest GPU memory in use during the run of the Baseline, the pool that the serving engine reserves at its start","test_cases_jobs.csv, gpu_memory_max_mib / 1024 of the Baseline"
+APP_COMBOS,144,144,count,"combinations of component conditions recorded in UCI dataset 447, one recorded block each","blocks.json, that scripts/download_dataset.sh builds, as recorded"
+PAIR_EP_PER_GPU_HOUR_BEFORE,7.8817733990147785,7.9,episodes per hour,"episodes per GPU hour of the Baseline: 3600 times the episodes that end inside the window in which its run of the test cases is alive, without the opening checks, over the seconds of that window, one GPU","test_cases_jobs.csv, 3600 x episodes_in_window / window_s of the Baseline"
+PAIR_OUT_TPS_BEFORE,65.68597499236172,65.7,tokens per second,"output tokens per second of a model request of the Baseline, mean over the 12 test cases of output tokens over the seconds of the model requests","test_cases_episodes.csv, mean of output_tokens_per_second of the Baseline"
+PAIR_EP_PER_GPU_HOUR_AFTER,14.252721873968987,14.3,episodes per hour,"the same, Optimized version","test_cases_jobs.csv, 3600 x episodes_in_window / window_s of the Optimized version"
+PAIR_OUT_TPS_AFTER,65.2388218383487,65.2,tokens per second,"the same, Optimized version","test_cases_episodes.csv, mean of output_tokens_per_second of the Optimized version"
+PAIR_EP_PER_GPU_HOUR_GAIN,80.83140877598152,81,percent,percent more episodes per GPU hour in the Optimized version than in the Baseline,100 * PAIR_EP_PER_GPU_HOUR_AFTER / PAIR_EP_PER_GPU_HOUR_BEFORE - 100
+PAIR_GPU_MEM_GB_AFTER,71.044921875,71,GiB,"the same, Optimized version","test_cases_jobs.csv, gpu_memory_max_mib / 1024 of the Optimized version"
+PLAN_SHARE_EP_BEFORE,44.1,44.1,s,"CausalDiagnosis MCP seconds per episode in a replay of the 160 recorded calls to the CausalDiagnosis MCP in the 12 episodes of the preliminary experiment, on a shared cluster node with an Intel Xeon Platinum 8460Y+ and 2 CPUs and on a tree after the Optimized version, without plan sharing, mean of two passes","the replay of the recorded calls, as recorded"
+PLAN_SHARE_EP_AFTER,18.8,18.8,s,the same replay with the common start of the repair plans shared,"the same replay, as recorded"
+PLAN_SHARE_X,2.345744680851064,2.3,ratio,times faster the CausalDiagnosis MCP is with plan sharing in the replay of the recorded calls,PLAN_SHARE_EP_BEFORE / PLAN_SHARE_EP_AFTER
+PLAN_SHARE_AMD_EP_BEFORE,26.0,,s,"CausalDiagnosis MCP seconds per episode in a replay of the same 160 recorded calls to the CausalDiagnosis MCP on a cluster node with an AMD EPYC 7443P, on the same tree, with the recorded pauses between the calls, without plan sharing, one pass","a replay of the recorded calls on that node, as recorded"
+PLAN_SHARE_AMD_EP_AFTER,13.2,,s,the same replay on that node with the common start of the repair plans shared,"the same replay on that node, as recorded"
+PLAN_SHARE_AMD_X,1.9696969696969697,2.0,ratio,times faster the CausalDiagnosis MCP is with plan sharing in the replay on the AMD EPYC 7443P,PLAN_SHARE_AMD_EP_BEFORE / PLAN_SHARE_AMD_EP_AFTER
+PLAN_SHARE_CMP_SAME,120,120,count,outputs of a second replay with plan sharing that are identical to those of the baseline CausalDiagnosis MCP,"a second replay of the same recorded calls on the baseline CausalDiagnosis MCP, on that tree, and with plan sharing, as recorded"
+PLAN_SHARE_CMP_N,120,120,count,outputs compared in that second replay,"the same second replay, as recorded"
+RUN2_SHORTER_MIN,10.339943342776202,10,percent,"smallest percent by which the second run of a version is shorter than its first, scripted episodes with deterioration","server_timing_runs.csv, (first server_s - second server_s) / first server_s of each server"
+RUN2_SHORTER_MAX,15.739644970414203,16,percent,"largest percent by which the second run of a version is shorter than its first, scripted episodes with deterioration","server_timing_runs.csv, (first server_s - second server_s) / first server_s of each server"
 HEAD_EP_X,1.8185737200908971,1.82,times,"mean episode of the Baseline over that of the Optimized version, 12 test cases",HEAD_EP_BEFORE / HEAD_EP_AFTER
-HEAD_SRV_X,3.3476247778782953,3.35,times,"mean server time per episode of the Baseline over that of the Optimized version, 12 test cases",HEAD_SRV_BEFORE / HEAD_SRV_AFTER
+HEAD_SRV_X,3.3476247778782953,3.35,times,"mean CausalDiagnosis MCP time per episode of the Baseline over that of the Optimized version, 12 test cases",HEAD_SRV_BEFORE / HEAD_SRV_AFTER
+TEST_EP_MEDIAN_BEFORE,381.65,382,s,median seconds of an episode of the Baseline on the 12 test cases,"test_cases_episodes.csv, median of total_s of the Baseline"
+TEST_JOB_HOURS_BEFORE,2.268611111111111,2.3,hours,hours of the job of the Baseline on the A100 machine from its start to its end,"test_cases_jobs.csv, job_s / 3600 of the Baseline"
+TEST_EPISODES_HOURS_BEFORE,1.5116388888888888,1.5,hours,"hours of the 12 episodes of the Baseline, the sum of their seconds","test_cases_episodes.csv, fsum of total_s / 3600 of the Baseline"
+TEST_EP_MEDIAN_AFTER,201.25,201,s,median seconds of an episode of the Optimized version on the 12 test cases,"test_cases_episodes.csv, median of total_s of the Optimized version"
+TEST_JOB_HOURS_AFTER,1.5986111111111112,1.6,hours,hours of the job of the Optimized version on the A100 machine from its start to its end,"test_cases_jobs.csv, job_s / 3600 of the Optimized version"
+TEST_EPISODES_HOURS_AFTER,0.8312222222222222,0.8,hours,"hours of the 12 episodes of the Optimized version, the sum of their seconds","test_cases_episodes.csv, fsum of total_s / 3600 of the Optimized version"
+TEST_EP_MEDIAN_X,1.8963975155279502,1.90,times,"median episode of the Baseline over that of the Optimized version, 12 test cases",TEST_EP_MEDIAN_BEFORE / TEST_EP_MEDIAN_AFTER
+TEST_EP_MEDIAN_CUT,47.26843966985457,47,percent,"percent by which the median episode of the Optimized version lies below that of the Baseline, 12 test cases",100 - 100 * TEST_EP_MEDIAN_AFTER / TEST_EP_MEDIAN_BEFORE
+DATA_CYCLE_S,60,60,s,seconds of one working cycle of UCI dataset 447,"CausalDiagnosis/datasets/hyd_1/asset.json, defaults.clock.seconds_per_cycle, as recorded"
+DATA_CHANNELS,17,17,count,sensor channels of one working cycle of UCI dataset 447,"CausalDiagnosis/datasets/hyd_1/asset.json, the count of channels, as recorded"
+DATA_CYCLES,2205,2205,count,working cycles of UCI dataset 447,"the lines of hyd_cycles.jsonl, that scripts/download_dataset.sh builds, as recorded"
+DATA_ARCHIVE_MB,76.601704,77,MB,size of the archive of UCI dataset 447,"the archive that scripts/download_dataset.sh downloads, as recorded"
 HEAD_EP_DIFF_START_1,50,50,case,test case 1 of the 2 in which the two versions take different steps,"test_cases_episodes.csv, case 1 of HEAD_EP_DIFF_STARTS"
 HEAD_EP_DIFF_START_2,57,57,case,test case 2 of the 2 in which the two versions take different steps,"test_cases_episodes.csv, case 2 of HEAD_EP_DIFF_STARTS"
+COMMITS_PETER_CHEN,18,18,count,"commits of Peter Chen on main, as author or in a Co-authored-by line","git log of main up to commit a6161dc, as recorded"
+COMMITS_MINGHAO_LIU,5,5,count,"commits of Minghao Liu on main, as author or in a Co-authored-by line","git log of main up to commit a6161dc, as recorded"
+COMMITS_ANTONY_W_ZHUANG,63,63,count,"commits of Antony W. Zhuang on main, as author or in a Co-authored-by line","git log of main up to commit a6161dc, as recorded"
+COMMITS_XINMIAN_SUN,10,10,count,"commits of Xinmian Sun on main, as author or in a Co-authored-by line","git log of main up to commit a6161dc, as recorded"

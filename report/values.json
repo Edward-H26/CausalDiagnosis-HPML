@@ -1,0 +1,3464 @@
+{
+ "github": "https://github.com/Edward-H26/CausalDiagnosis-HPML",
+ "dashboard": "https://forge.coreweave.com/wandb/causal-diagnosis/causal-diagnosis-dev/reports/--VmlldzoxODQ0Nzg3MQ",
+ "explorer": "https://hpml-page.github.io/",
+ "figure_data": "N_EP",
+ "recorded_sources": {
+  "baseline_test_run_record": "the run record of the Baseline on the test cases, with the settings of the environment and of the model server",
+  "baseline_test_server_calls": "the first and the last call to the CausalDiagnosis MCP in each Baseline episode of the test cases",
+  "baseline_test_tool_seconds": "the seconds of each tool server in the Baseline episodes of the test cases",
+  "code_constants": "constants of the code of the CausalDiagnosis MCP at the two timed commits",
+  "cpu_readings": "the CPU utilization of the A100 machine in Google Cloud Monitoring, one reading per minute",
+  "dataset_blocks": "the recorded blocks of the dataset",
+  "gpu_machine_price": "the hourly price of the GPU machine",
+  "gpu_readings_baseline": "the readings of nvidia-smi during the Baseline run on the test cases, whose largest GPU memory results/test_cases_jobs.csv holds",
+  "gpu_readings_in_server_calls": "the readings of nvidia-smi during the Baseline run on the test cases that fall inside the calls to the CausalDiagnosis MCP",
+  "gpu_readings_optimized": "the readings of nvidia-smi during the Optimized run on the test cases, whose largest GPU memory results/test_cases_jobs.csv holds",
+  "job_log_opening": "the job logs of the runs on the A100 machine, their opening checks",
+  "job_log_warmup": "the job logs of the runs on the A100 machine, their warm-up requests",
+  "machine_type": "the table of the A2 Ultra machine types in the documentation of Google Cloud",
+  "model_configuration": "config.json of ibm-granite/granite-3.3-8b-instruct",
+  "ngram_speculation_replay": "a replay of recorded requests with and without n-gram speculative decoding",
+  "no_mcp_run_report": "the run report of the agent without the CausalDiagnosis MCP, whose episodes results/no_mcp_outcomes.csv holds",
+  "optimized_rerun_call_comparison": "the comparison of the tool calls of the Optimized version and of its rerun on the test cases",
+  "practice_case_comparison": "values and bootstrap intervals of the comparison on the practice cases",
+  "practice_case_judge": "the scores of the LLM judge on the practice cases",
+  "preliminary_experiment": "values of the preliminary experiment and of the scripted server timing",
+  "registered_prediction": "the prediction written before the runs of the comparison on the practice cases",
+  "replay_judge": "the scores of the LLM judge on replayed runs",
+  "replay_nondeterminism": "the measurements of the nondeterminism of replayed runs",
+  "test_case_bootstrap": "values and paired bootstrap intervals of the test cases",
+  "test_case_call_comparison": "the comparison of the tool calls and outputs of the two versions on the test cases",
+  "test_case_ranking_calls": "the calls of the ranking tool in the episodes of the test cases",
+  "test_case_same_steps_bootstrap": "values and bootstrap intervals over the test cases on which both versions take the same steps",
+  "test_case_server_call_seconds": "the seconds per call to the CausalDiagnosis MCP on the test cases",
+  "test_case_steps": "the comparison of the steps of both versions on the test cases, which results/test_cases_outcomes.csv holds per case",
+  "test_case_work_orders": "the work orders of the episodes of the test cases",
+  "trace_case_50_baseline": "the record of the Baseline episode of test case 50",
+  "trace_case_68_baseline": "the record of the Baseline episode of test case 68, whose spans results/traces/test_case_68.json holds",
+  "trace_case_68_optimized": "the record of the Optimized episode of test case 68, whose spans results/traces/test_case_68.json holds"
+ },
+ "values": {
+  "SRV_B": {
+   "unit": "s",
+   "value": 216.8,
+   "recorded": "preliminary_experiment"
+  },
+  "LLM_B": {
+   "unit": "s",
+   "value": 186,
+   "recorded": "preliminary_experiment"
+  },
+  "START_B": {
+   "unit": "s",
+   "value": 22.4,
+   "recorded": "preliminary_experiment"
+  },
+  "OTHER_B": {
+   "unit": "s",
+   "value": 10.6,
+   "recorded": "preliminary_experiment"
+  },
+  "EP_B": {
+   "unit": "s",
+   "formula": "SRV_B + LLM_B + START_B + OTHER_B"
+  },
+  "SHARE_B": {
+   "unit": "pct",
+   "formula": "SRV_B / EP_B * 100"
+  },
+  "LLM_SHARE_B": {
+   "unit": "pct",
+   "formula": "LLM_B / EP_B * 100"
+  },
+  "N_EP": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "len(J['episodes'])"
+   },
+   "value": 12
+  },
+  "TL_T": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "J['timeline']['T']"
+   },
+   "value": 624.6790862083435
+  },
+  "P1_B": {
+   "unit": "s",
+   "value": 9.1,
+   "recorded": "preliminary_experiment"
+  },
+  "P2_B": {
+   "unit": "s",
+   "value": 4.9,
+   "recorded": "preliminary_experiment"
+  },
+  "P3_B": {
+   "unit": "s",
+   "value": 22.2,
+   "recorded": "preliminary_experiment"
+  },
+  "P4_B": {
+   "unit": "s",
+   "value": 24.6,
+   "recorded": "preliminary_experiment"
+  },
+  "P5_B": {
+   "unit": "s",
+   "value": 22.2,
+   "recorded": "preliminary_experiment"
+  },
+  "P6_B": {
+   "unit": "s",
+   "value": 216.8,
+   "recorded": "preliminary_experiment"
+  },
+  "CALL1_B": {
+   "unit": "s0",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "mean(c[0] for c in J['calls'])"
+   },
+   "value": 3.6166666666666667
+  },
+  "CALLN_B": {
+   "unit": "s0",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "mean(c[-1] for c in J['calls'])"
+   },
+   "value": 23.584166666666665
+  },
+  "N_SCRIPTED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "len(pair_means(J, 'baseline'))"
+   },
+   "value": 12
+  },
+  "SRV12_B": {
+   "unit": "s",
+   "value": 233.5,
+   "recorded": "preliminary_experiment"
+  },
+  "SRV12_O": {
+   "unit": "s",
+   "value": 66.9,
+   "recorded": "preliminary_experiment"
+  },
+  "GB_B": {
+   "unit": "GB",
+   "value": 545.8,
+   "recorded": "preliminary_experiment"
+  },
+  "GB_O": {
+   "unit": "GB",
+   "value": 58,
+   "recorded": "preliminary_experiment"
+  },
+  "NW_B": {
+   "unit": "s",
+   "value": 135.1,
+   "recorded": "preliminary_experiment"
+  },
+  "NW_O": {
+   "unit": "s",
+   "value": 95.5,
+   "recorded": "preliminary_experiment"
+  },
+  "SRV12_CUT": {
+   "unit": "pct",
+   "formula": "100 - 100 * SRV12_O / SRV12_B"
+  },
+  "NW_CUT": {
+   "unit": "pct",
+   "formula": "100 - 100 * NW_O / NW_B"
+  },
+  "GB_CUT": {
+   "unit": "pct",
+   "formula": "100 - 100 * GB_O / GB_B"
+  },
+  "SRV12_X2": {
+   "unit": "x2",
+   "formula": "SRV12_B / SRV12_O"
+  },
+  "NW_X2": {
+   "unit": "x2",
+   "formula": "NW_B / NW_O"
+  },
+  "SRV12_RUN1_B": {
+   "unit": "s1",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "sum(J['pairs']['baseline'][0])"
+   },
+   "value": 253.50088330497965
+  },
+  "SRV12_RUN2_B": {
+   "unit": "s1",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "sum(J['pairs']['baseline'][1])"
+   },
+   "value": 213.5847253887914
+  },
+  "SRV12_RUN2_CUT_B": {
+   "unit": "pct",
+   "formula": "100 - 100 * SRV12_RUN2_B / SRV12_RUN1_B"
+  },
+  "SRV12_RUN1_O": {
+   "unit": "s1",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "sum(J['pairs']['optimized'][0])"
+   },
+   "value": 70.59183120168746
+  },
+  "SRV12_RUN2_O": {
+   "unit": "s1",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "sum(J['pairs']['optimized'][1])"
+   },
+   "value": 63.29208782222122
+  },
+  "SRV12_RUN2_CUT_O": {
+   "unit": "pct",
+   "formula": "100 - 100 * SRV12_RUN2_O / SRV12_RUN1_O"
+  },
+  "SRV12_CUT_RUN1": {
+   "unit": "pct",
+   "formula": "100 - 100 * SRV12_RUN1_O / SRV12_RUN1_B"
+  },
+  "SRV12_CUT_RUN2": {
+   "unit": "pct",
+   "formula": "100 - 100 * SRV12_RUN2_O / SRV12_RUN2_B"
+  },
+  "N_NOWEAR": {
+   "unit": "count",
+   "value": 5,
+   "recorded": "preliminary_experiment"
+  },
+  "EPX_1": {
+   "unit": "x",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "pair_ratio(J, 0)"
+   },
+   "value": 3.7334054210361405
+  },
+  "EPX_2": {
+   "unit": "x",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "pair_ratio(J, 1)"
+   },
+   "value": 3.367759202913214
+  },
+  "EPX_3": {
+   "unit": "x",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "pair_ratio(J, 2)"
+   },
+   "value": 3.643273822626917
+  },
+  "EPX_4": {
+   "unit": "x",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "pair_ratio(J, 3)"
+   },
+   "value": 3.559196320334781
+  },
+  "EPX_5": {
+   "unit": "x",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "pair_ratio(J, 4)"
+   },
+   "value": 3.36049303548708
+  },
+  "EPX_6": {
+   "unit": "x",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "pair_ratio(J, 5)"
+   },
+   "value": 3.5318220048772195
+  },
+  "EPX_7": {
+   "unit": "x",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "pair_ratio(J, 6)"
+   },
+   "value": 2.827705989595906
+  },
+  "EPX_8": {
+   "unit": "x",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "pair_ratio(J, 7)"
+   },
+   "value": 4.055284306403993
+  },
+  "EPX_9": {
+   "unit": "x",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "pair_ratio(J, 8)"
+   },
+   "value": 4.083257111848538
+  },
+  "EPX_10": {
+   "unit": "x",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "pair_ratio(J, 9)"
+   },
+   "value": 3.9186149763653395
+  },
+  "EPX_11": {
+   "unit": "x",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "pair_ratio(J, 10)"
+   },
+   "value": 4.168335724538208
+  },
+  "EPX_12": {
+   "unit": "x",
+   "source": {
+    "file": "results/report/fig_data.json",
+    "md5": "f720b128f9a5bc0054bb38974c156ada",
+    "read": "json",
+    "expr": "pair_ratio(J, 11)"
+   },
+   "value": 1.552517114087934
+  },
+  "OUT_ANS": {
+   "unit": "count",
+   "value": 183,
+   "recorded": "preliminary_experiment"
+  },
+  "OUT_PRED": {
+   "unit": "count",
+   "value": 17,
+   "recorded": "preliminary_experiment"
+  },
+  "OUT_ALL": {
+   "unit": "count",
+   "formula": "OUT_ANS + OUT_PRED"
+  },
+  "REQ_BASE_PLAN_EXECUTE_WITHOUT": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='base', agent='plan_execute', mcp='without')['llm_calls']) / (float(row(ROWS, config='base', agent='plan_execute', mcp='without')['tool_calls']) + float(row(ROWS, config='base', agent='plan_execute', mcp='without')['causal_calls']))"
+   },
+   "value": 5.165137614678899
+  },
+  "TOK_BASE_PLAN_EXECUTE_WITHOUT": {
+   "unit": "k",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='base', agent='plan_execute', mcp='without')['input_tokens']) / (float(row(ROWS, config='base', agent='plan_execute', mcp='without')['tool_calls']) + float(row(ROWS, config='base', agent='plan_execute', mcp='without')['causal_calls'])) / 1000"
+   },
+   "value": 19.166715596330274
+  },
+  "REQ_BASE_PLAN_EXECUTE_WITH": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='base', agent='plan_execute', mcp='with')['llm_calls']) / (float(row(ROWS, config='base', agent='plan_execute', mcp='with')['tool_calls']) + float(row(ROWS, config='base', agent='plan_execute', mcp='with')['causal_calls']))"
+   },
+   "value": 3.7916666666666665
+  },
+  "TOK_BASE_PLAN_EXECUTE_WITH": {
+   "unit": "k",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='base', agent='plan_execute', mcp='with')['input_tokens']) / (float(row(ROWS, config='base', agent='plan_execute', mcp='with')['tool_calls']) + float(row(ROWS, config='base', agent='plan_execute', mcp='with')['causal_calls'])) / 1000"
+   },
+   "value": 18.08902380952381
+  },
+  "REQ_BASE_AGENT_AS_TOOL_WITHOUT": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='base', agent='agent_as_tool', mcp='without')['llm_calls']) / (float(row(ROWS, config='base', agent='agent_as_tool', mcp='without')['tool_calls']) + float(row(ROWS, config='base', agent='agent_as_tool', mcp='without')['causal_calls']))"
+   },
+   "value": 4.0
+  },
+  "TOK_BASE_AGENT_AS_TOOL_WITHOUT": {
+   "unit": "k",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='base', agent='agent_as_tool', mcp='without')['input_tokens']) / (float(row(ROWS, config='base', agent='agent_as_tool', mcp='without')['tool_calls']) + float(row(ROWS, config='base', agent='agent_as_tool', mcp='without')['causal_calls'])) / 1000"
+   },
+   "value": 22.84642561983471
+  },
+  "REQ_BASE_AGENT_AS_TOOL_WITH": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='base', agent='agent_as_tool', mcp='with')['llm_calls']) / (float(row(ROWS, config='base', agent='agent_as_tool', mcp='with')['tool_calls']) + float(row(ROWS, config='base', agent='agent_as_tool', mcp='with')['causal_calls']))"
+   },
+   "value": 5.15
+  },
+  "TOK_BASE_AGENT_AS_TOOL_WITH": {
+   "unit": "k",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='base', agent='agent_as_tool', mcp='with')['input_tokens']) / (float(row(ROWS, config='base', agent='agent_as_tool', mcp='with')['tool_calls']) + float(row(ROWS, config='base', agent='agent_as_tool', mcp='with')['causal_calls'])) / 1000"
+   },
+   "value": 30.595608333333335
+  },
+  "REQ_BASE_CAUSAL_WITHOUT": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='base', agent='causal', mcp='without')['llm_calls']) / (float(row(ROWS, config='base', agent='causal', mcp='without')['tool_calls']) + float(row(ROWS, config='base', agent='causal', mcp='without')['causal_calls']))"
+   },
+   "value": 1.4318181818181819
+  },
+  "TOK_BASE_CAUSAL_WITHOUT": {
+   "unit": "k",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='base', agent='causal', mcp='without')['input_tokens']) / (float(row(ROWS, config='base', agent='causal', mcp='without')['tool_calls']) + float(row(ROWS, config='base', agent='causal', mcp='without')['causal_calls'])) / 1000"
+   },
+   "value": 20.474719696969697
+  },
+  "REQ_BASE_CAUSAL_WITH": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='base', agent='causal', mcp='with')['llm_calls']) / (float(row(ROWS, config='base', agent='causal', mcp='with')['tool_calls']) + float(row(ROWS, config='base', agent='causal', mcp='with')['causal_calls']))"
+   },
+   "value": 0.6335403726708074
+  },
+  "TOK_BASE_CAUSAL_WITH": {
+   "unit": "k",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='base', agent='causal', mcp='with')['input_tokens']) / (float(row(ROWS, config='base', agent='causal', mcp='with')['tool_calls']) + float(row(ROWS, config='base', agent='causal', mcp='with')['causal_calls'])) / 1000"
+   },
+   "value": 7.377099378881987
+  },
+  "REQ_REAL_TIME_PLAN_EXECUTE_WITHOUT": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='real_time', agent='plan_execute', mcp='without')['llm_calls']) / (float(row(ROWS, config='real_time', agent='plan_execute', mcp='without')['tool_calls']) + float(row(ROWS, config='real_time', agent='plan_execute', mcp='without')['causal_calls']))"
+   },
+   "value": 4.474137931034483
+  },
+  "TOK_REAL_TIME_PLAN_EXECUTE_WITHOUT": {
+   "unit": "k",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='real_time', agent='plan_execute', mcp='without')['input_tokens']) / (float(row(ROWS, config='real_time', agent='plan_execute', mcp='without')['tool_calls']) + float(row(ROWS, config='real_time', agent='plan_execute', mcp='without')['causal_calls'])) / 1000"
+   },
+   "value": 17.932887931034482
+  },
+  "REQ_REAL_TIME_PLAN_EXECUTE_WITH": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='real_time', agent='plan_execute', mcp='with')['llm_calls']) / (float(row(ROWS, config='real_time', agent='plan_execute', mcp='with')['tool_calls']) + float(row(ROWS, config='real_time', agent='plan_execute', mcp='with')['causal_calls']))"
+   },
+   "value": 3.5714285714285716
+  },
+  "TOK_REAL_TIME_PLAN_EXECUTE_WITH": {
+   "unit": "k",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='real_time', agent='plan_execute', mcp='with')['input_tokens']) / (float(row(ROWS, config='real_time', agent='plan_execute', mcp='with')['tool_calls']) + float(row(ROWS, config='real_time', agent='plan_execute', mcp='with')['causal_calls'])) / 1000"
+   },
+   "value": 14.54517857142857
+  },
+  "REQ_REAL_TIME_AGENT_AS_TOOL_WITHOUT": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='real_time', agent='agent_as_tool', mcp='without')['llm_calls']) / (float(row(ROWS, config='real_time', agent='agent_as_tool', mcp='without')['tool_calls']) + float(row(ROWS, config='real_time', agent='agent_as_tool', mcp='without')['causal_calls']))"
+   },
+   "value": 4.52046783625731
+  },
+  "TOK_REAL_TIME_AGENT_AS_TOOL_WITHOUT": {
+   "unit": "k",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='real_time', agent='agent_as_tool', mcp='without')['input_tokens']) / (float(row(ROWS, config='real_time', agent='agent_as_tool', mcp='without')['tool_calls']) + float(row(ROWS, config='real_time', agent='agent_as_tool', mcp='without')['causal_calls'])) / 1000"
+   },
+   "value": 25.95801754385965
+  },
+  "REQ_REAL_TIME_AGENT_AS_TOOL_WITH": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='real_time', agent='agent_as_tool', mcp='with')['llm_calls']) / (float(row(ROWS, config='real_time', agent='agent_as_tool', mcp='with')['tool_calls']) + float(row(ROWS, config='real_time', agent='agent_as_tool', mcp='with')['causal_calls']))"
+   },
+   "value": 4.845
+  },
+  "TOK_REAL_TIME_AGENT_AS_TOOL_WITH": {
+   "unit": "k",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='real_time', agent='agent_as_tool', mcp='with')['input_tokens']) / (float(row(ROWS, config='real_time', agent='agent_as_tool', mcp='with')['tool_calls']) + float(row(ROWS, config='real_time', agent='agent_as_tool', mcp='with')['causal_calls'])) / 1000"
+   },
+   "value": 58.841440000000006
+  },
+  "REQ_REAL_TIME_CAUSAL_WITHOUT": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='real_time', agent='causal', mcp='without')['llm_calls']) / (float(row(ROWS, config='real_time', agent='causal', mcp='without')['tool_calls']) + float(row(ROWS, config='real_time', agent='causal', mcp='without')['causal_calls']))"
+   },
+   "value": 0.4633663366336634
+  },
+  "TOK_REAL_TIME_CAUSAL_WITHOUT": {
+   "unit": "k",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='real_time', agent='causal', mcp='without')['input_tokens']) / (float(row(ROWS, config='real_time', agent='causal', mcp='without')['tool_calls']) + float(row(ROWS, config='real_time', agent='causal', mcp='without')['causal_calls'])) / 1000"
+   },
+   "value": 9.0308099009901
+  },
+  "REQ_REAL_TIME_CAUSAL_WITH": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='real_time', agent='causal', mcp='with')['llm_calls']) / (float(row(ROWS, config='real_time', agent='causal', mcp='with')['tool_calls']) + float(row(ROWS, config='real_time', agent='causal', mcp='with')['causal_calls']))"
+   },
+   "value": 0.4662309368191721
+  },
+  "TOK_REAL_TIME_CAUSAL_WITH": {
+   "unit": "k",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "float(row(ROWS, config='real_time', agent='causal', mcp='with')['input_tokens']) / (float(row(ROWS, config='real_time', agent='causal', mcp='with')['tool_calls']) + float(row(ROWS, config='real_time', agent='causal', mcp='with')['causal_calls'])) / 1000"
+   },
+   "value": 8.053919389978214
+  },
+  "IBM_REQ_MIN": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "min(float(r['llm_calls']) / (float(r['tool_calls']) + float(r['causal_calls'])) for r in ROWS if r['agent'] != 'causal')"
+   },
+   "value": 3.5714285714285716
+  },
+  "IBM_REQ_MAX": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "max(float(r['llm_calls']) / (float(r['tool_calls']) + float(r['causal_calls'])) for r in ROWS if r['agent'] != 'causal')"
+   },
+   "value": 5.165137614678899
+  },
+  "OURS_REQ_MIN": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "min(float(r['llm_calls']) / (float(r['tool_calls']) + float(r['causal_calls'])) for r in ROWS if r['agent'] == 'causal')"
+   },
+   "value": 0.4633663366336634
+  },
+  "OURS_REQ_MAX": {
+   "unit": "ratio",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "max(float(r['llm_calls']) / (float(r['tool_calls']) + float(r['causal_calls'])) for r in ROWS if r['agent'] == 'causal')"
+   },
+   "value": 1.4318181818181819
+  },
+  "N_CMP": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/requests_per_mcp_call.csv",
+    "md5": "59a5a780b79187286b425b95bcafc49b",
+    "read": "csv",
+    "expr": "int(row(ROWS, config='base', agent='causal', mcp='with')['episodes'])"
+   },
+   "value": 10
+  },
+  "SPEC_TPS": {
+   "unit": "count",
+   "value": 219,
+   "recorded": "ngram_speculation_replay"
+  },
+  "PLAIN_TPS": {
+   "unit": "count",
+   "value": 66,
+   "recorded": "ngram_speculation_replay"
+  },
+  "SPEC_N": {
+   "unit": "count",
+   "value": 100,
+   "recorded": "ngram_speculation_replay"
+  },
+  "SPEC_SAME": {
+   "unit": "count",
+   "value": 59,
+   "recorded": "ngram_speculation_replay"
+  },
+  "SPEC_DIFF": {
+   "unit": "count",
+   "formula": "SPEC_N - SPEC_SAME"
+  },
+  "JUDGE_CALLS": {
+   "unit": "count",
+   "source": {
+    "file": "CausalDiagnosis/frameworks/AssetOpsBench/LLM_Judges/episode_judge.py",
+    "md5": "3cd3196bfbf5c75261bda36efa39af9a",
+    "read": "line",
+    "line": 60,
+    "expr": "int(re.search(r'\"paper\": \\{\"calls\": (\\d+), \"temperature\": ([\\d.]+)\\}', LINE).group(1))"
+   },
+   "value": 5
+  },
+  "JUDGE_TEMP": {
+   "unit": "ratio",
+   "source": {
+    "file": "CausalDiagnosis/frameworks/AssetOpsBench/LLM_Judges/episode_judge.py",
+    "md5": "3cd3196bfbf5c75261bda36efa39af9a",
+    "read": "line",
+    "line": 60,
+    "expr": "float(re.search(r'\"paper\": \\{\"calls\": (\\d+), \"temperature\": ([\\d.]+)\\}', LINE).group(2))"
+   },
+   "value": 0.3
+  },
+  "M2_N_EP": {
+   "unit": "count",
+   "value": 10,
+   "recorded": "practice_case_comparison"
+  },
+  "M2_SRV_B": {
+   "unit": "s",
+   "value": 106.78133396810036,
+   "recorded": "practice_case_comparison"
+  },
+  "M2_EP_B": {
+   "unit": "s",
+   "value": 247.60999999999999,
+   "recorded": "practice_case_comparison"
+  },
+  "M2_SRV_O": {
+   "unit": "s",
+   "value": 32.323162434900226,
+   "recorded": "practice_case_comparison"
+  },
+  "M2_EP_O": {
+   "unit": "s",
+   "value": 173.12,
+   "recorded": "practice_case_comparison"
+  },
+  "WARM_ENGINE_REQUESTS": {
+   "unit": "count",
+   "value": 1,
+   "recorded": "job_log_warmup"
+  },
+  "WARM_FIRST_EXTRA_MIN": {
+   "unit": "s1",
+   "value": 1.17,
+   "recorded": "job_log_warmup"
+  },
+  "WARM_FIRST_EXTRA_MAX": {
+   "unit": "s1",
+   "value": 1.5099999999999998,
+   "recorded": "job_log_warmup"
+  },
+  "OPENING_MINUTES_MIN": {
+   "unit": "min",
+   "value": 37.4,
+   "recorded": "job_log_opening"
+  },
+  "OPENING_MINUTES_MAX": {
+   "unit": "min",
+   "value": 39.3,
+   "recorded": "job_log_opening"
+  },
+  "OPENING_MODEL_REQUESTS": {
+   "unit": "count",
+   "value": 2,
+   "recorded": "job_log_opening"
+  },
+  "OPENING_SCRIPTED_EPISODES": {
+   "unit": "count",
+   "value": 22,
+   "recorded": "job_log_opening"
+  },
+  "M2_SRV_SHARE_B": {
+   "unit": "pct",
+   "formula": "M2_SRV_B / M2_EP_B * 100"
+  },
+  "PRED_EP_CUT_LO": {
+   "unit": "pct",
+   "value": 10.0,
+   "recorded": "registered_prediction"
+  },
+  "PRED_EP_CUT_HI": {
+   "unit": "pct",
+   "value": 40.0,
+   "recorded": "registered_prediction"
+  },
+  "HEAD_EP_BEFORE": {
+   "unit": "s",
+   "value": 453.49166666666673,
+   "recorded": "test_case_bootstrap"
+  },
+  "HEAD_EP_AFTER": {
+   "unit": "s",
+   "value": 249.36666666666667,
+   "recorded": "test_case_bootstrap"
+  },
+  "HEAD_EP_CUT": {
+   "unit": "pct",
+   "value": 45.01185247799483,
+   "recorded": "test_case_bootstrap"
+  },
+  "HEAD_EP_CUT_LO": {
+   "unit": "pct",
+   "value": 40.97647962070088,
+   "recorded": "test_case_bootstrap"
+  },
+  "HEAD_EP_CUT_HI": {
+   "unit": "pct",
+   "value": 49.680092100771894,
+   "recorded": "test_case_bootstrap"
+  },
+  "HEAD_EP_N": {
+   "unit": "count",
+   "value": 12,
+   "recorded": "test_case_bootstrap"
+  },
+  "HEAD_EP_SAME": {
+   "unit": "count",
+   "value": 10,
+   "recorded": "test_case_bootstrap"
+  },
+  "HEAD_SRV_BEFORE": {
+   "unit": "s",
+   "value": 249.28316833949899,
+   "recorded": "test_case_bootstrap"
+  },
+  "HEAD_SRV_AFTER": {
+   "unit": "s",
+   "value": 74.4656838444998,
+   "recorded": "test_case_bootstrap"
+  },
+  "HEAD_SRV_CUT": {
+   "unit": "pct",
+   "value": 70.12807389262443,
+   "recorded": "test_case_bootstrap"
+  },
+  "HEAD_SRV_CUT_LO": {
+   "unit": "pct",
+   "value": 62.74961866561832,
+   "recorded": "test_case_bootstrap"
+  },
+  "HEAD_SRV_CUT_HI": {
+   "unit": "pct",
+   "value": 73.29613191795367,
+   "recorded": "test_case_bootstrap"
+  },
+  "SENS_EP_CUT": {
+   "unit": "pct",
+   "value": 42.587089695528945,
+   "recorded": "test_case_same_steps_bootstrap"
+  },
+  "SENS_EP_CUT_LO": {
+   "unit": "pct",
+   "value": 39.346607446958615,
+   "recorded": "test_case_same_steps_bootstrap"
+  },
+  "SENS_EP_CUT_HI": {
+   "unit": "pct",
+   "value": 46.37039381674134,
+   "recorded": "test_case_same_steps_bootstrap"
+  },
+  "SENS_EP_N": {
+   "unit": "count",
+   "value": 10,
+   "recorded": "test_case_same_steps_bootstrap"
+  },
+  "SENS_SRV_CUT": {
+   "unit": "pct",
+   "value": 72.20109627510489,
+   "recorded": "test_case_same_steps_bootstrap"
+  },
+  "SENS_SRV_CUT_LO": {
+   "unit": "pct",
+   "value": 71.3427717442753,
+   "recorded": "test_case_same_steps_bootstrap"
+  },
+  "SENS_SRV_CUT_HI": {
+   "unit": "pct",
+   "value": 72.91306404207121,
+   "recorded": "test_case_same_steps_bootstrap"
+  },
+  "SENS_SRV_N": {
+   "unit": "count",
+   "value": 10,
+   "recorded": "test_case_same_steps_bootstrap"
+  },
+  "ABL_SRV_L_2D": {
+   "unit": "s2",
+   "value": 54.96586414229896,
+   "recorded": "test_case_bootstrap"
+  },
+  "ABL_SRV_O2_2D": {
+   "unit": "s2",
+   "value": 48.70757118050096,
+   "recorded": "test_case_bootstrap"
+  },
+  "ABL_MODEL_ONCE_X2": {
+   "unit": "x2",
+   "formula": "ABL_SRV_L_2D / ABL_SRV_O2_2D"
+  },
+  "ABL_MODEL_ONCE_CUT": {
+   "unit": "pct",
+   "value": 11.385781083321362,
+   "recorded": "test_case_bootstrap"
+  },
+  "ABL_MODEL_ONCE_CUT_LO": {
+   "unit": "pct",
+   "value": 9.395716344961953,
+   "recorded": "test_case_bootstrap"
+  },
+  "ABL_MODEL_ONCE_CUT_HI": {
+   "unit": "pct",
+   "value": 13.175535650808538,
+   "recorded": "test_case_bootstrap"
+  },
+  "ABL_MODEL_ONCE_N": {
+   "unit": "count",
+   "value": 10,
+   "recorded": "test_case_bootstrap"
+  },
+  "ABL_MODEL_ONCE_SAME": {
+   "unit": "count",
+   "value": 10,
+   "recorded": "test_case_bootstrap"
+  },
+  "CI_LEVEL": {
+   "unit": "pct",
+   "value": 95.0,
+   "recorded": "test_case_bootstrap"
+  },
+  "HEAD_EP_DIFF_STARTS": {
+   "unit": "text",
+   "value": "50 and 57",
+   "recorded": "test_case_steps"
+  },
+  "PAIR_EP_BEFORE": {
+   "unit": "s",
+   "value": 453.49166666666673,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_EP_AFTER": {
+   "unit": "s",
+   "value": 249.36666666666667,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_EP_X2": {
+   "unit": "x2",
+   "formula": "PAIR_EP_BEFORE / PAIR_EP_AFTER"
+  },
+  "PAIR_EP_X2_LO": {
+   "unit": "x2",
+   "value": 1.6942398446818543,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_EP_X2_HI": {
+   "unit": "x2",
+   "value": 1.9872850363769046,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_SRV_BEFORE": {
+   "unit": "s",
+   "value": 249.28316833949899,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_SRV_AFTER": {
+   "unit": "s",
+   "value": 74.4656838444998,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_SRV_BEFORE_2D": {
+   "unit": "s2",
+   "value": 249.28316833949899,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_SRV_AFTER_2D": {
+   "unit": "s2",
+   "value": 74.4656838444998,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_SRV_X2": {
+   "unit": "x2",
+   "formula": "PAIR_SRV_BEFORE_2D / PAIR_SRV_AFTER_2D"
+  },
+  "PAIR_SRV_X2_LO": {
+   "unit": "x2",
+   "value": 2.684536276349502,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_SRV_X2_HI": {
+   "unit": "x2",
+   "value": 3.7447758389441894,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_LLM_BEFORE": {
+   "unit": "s",
+   "value": 168.72688603401184,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_LLM_AFTER": {
+   "unit": "s",
+   "value": 139.60783817370734,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_START_BEFORE": {
+   "unit": "s",
+   "value": 24.821090420087177,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_OTHER_BEFORE": {
+   "unit": "s",
+   "value": 10.660521873068637,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_EP_SD_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "(lambda xs: (sum((x - mean(xs)) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5)([float(r['total_s']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)]])"
+   },
+   "value": 187.63309680104817
+  },
+  "PAIR_EP_SD_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "(lambda xs: (sum((x - mean(xs)) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5)([float(r['total_s']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)]])"
+   },
+   "value": 117.5205926506912
+  },
+  "PAIR_LLM_CALLS_BEFORE": {
+   "unit": "count",
+   "value": 21.583333333333332,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_OTHER_CALLS_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "mean(float(r['env_tool_calls']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)])"
+   },
+   "value": 24.666666666666668
+  },
+  "PAIR_GPU_BUSY_BEFORE": {
+   "unit": "pct",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "100 * mean(float(r['gpu_busy_share']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)])"
+   },
+   "value": 34.42026289347138
+  },
+  "PAIR_GPU_BUSY_AFTER": {
+   "unit": "pct",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "100 * mean(float(r['gpu_busy_share']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)])"
+   },
+   "value": 53.17832635917053
+  },
+  "GPU_BUSY_TW_BEFORE": {
+   "unit": "pct",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "100 * sum(float(r['gpu_busy_share']) * float(r['sampler_rows']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)]) / sum(float(r['sampler_rows']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)])"
+   },
+   "value": 36.10294117647059
+  },
+  "GPU_BUSY_TW_AFTER": {
+   "unit": "pct",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "100 * sum(float(r['gpu_busy_share']) * float(r['sampler_rows']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)]) / sum(float(r['sampler_rows']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)])"
+   },
+   "value": 55.852842809364546
+  },
+  "PAIR_GPU_KJ_BEFORE": {
+   "unit": "k",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "mean(float(r['gpu_energy_j']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)]) / 1000"
+   },
+   "value": 69.10116491244077
+  },
+  "PAIR_GPU_BUSY_POINTS": {
+   "unit": "pct",
+   "formula": "PAIR_GPU_BUSY_AFTER - PAIR_GPU_BUSY_BEFORE"
+  },
+  "PAIR_CPU_UTIL_BEFORE": {
+   "unit": "pct",
+   "value": 14.203189962884341,
+   "recorded": "cpu_readings"
+  },
+  "PAIR_CPU_UTIL_AFTER": {
+   "unit": "pct",
+   "value": 12.631728822161026,
+   "recorded": "cpu_readings"
+  },
+  "PAIR_CALL1_BEFORE": {
+   "unit": "s1",
+   "value": 6.524601779500093,
+   "recorded": "baseline_test_server_calls"
+  },
+  "PAIR_CALLN_BEFORE": {
+   "unit": "s1",
+   "value": 25.527087143333574,
+   "recorded": "baseline_test_server_calls"
+  },
+  "PAIR_TOOLS_AOB_BEFORE": {
+   "unit": "s",
+   "value": 1.2214488221663184,
+   "recorded": "baseline_test_tool_seconds"
+  },
+  "PAIR_TOOLS_TASK_BEFORE": {
+   "unit": "s",
+   "value": 0.4281945544166774,
+   "recorded": "baseline_test_tool_seconds"
+  },
+  "PAIR_RERUN_EP": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized_rerun.csv",
+    "md5": "a102280f6de9a0e677577004023d6636",
+    "read": "csv",
+    "expr": "mean(float(r['total_s']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)])"
+   },
+   "value": 276.90000000000003
+  },
+  "PAIR_RERUN_MAX_CASE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized_rerun.csv",
+    "md5": "a102280f6de9a0e677577004023d6636",
+    "read": "csv",
+    "expr": "max(max(d, -d) for d in [float(r['total_s']) - {'50': 202.8, '51': 202.2, '56': 195.3, '57': 277.9, '59': 192.0, '68': 184.9, '70': 205.3, '71': 170.3, '76': 200.3, '77': 175.8, '85': 462.7, '89': 522.9}[r['seed']] for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)]])"
+   },
+   "value": 281.0
+  },
+  "PAIR_RERUN_MAX_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_optimized_rerun.csv",
+    "md5": "a102280f6de9a0e677577004023d6636",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='50')['seed'])"
+   },
+   "value": 50
+  },
+  "PAIR_RERUN_SAME_N": {
+   "unit": "count",
+   "value": 7,
+   "recorded": "optimized_rerun_call_comparison"
+  },
+  "PAIR_RERUN_CUT": {
+   "unit": "pct",
+   "formula": "(PAIR_EP_BEFORE - PAIR_RERUN_EP) / PAIR_EP_BEFORE * 100"
+  },
+  "PAIR_SAME_EP_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "mean(float(r['total_s']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)] if r['seed'] in ['51', '56', '59', '68', '70', '71', '76', '77', '85', '89'])"
+   },
+   "value": 437.48
+  },
+  "PAIR_SAME_EP_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "mean(float(r['total_s']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)] if r['seed'] in ['51', '56', '59', '68', '70', '71', '76', '77', '85', '89'])"
+   },
+   "value": 251.17
+  },
+  "PAIR_SAME_EP_X2": {
+   "unit": "x2",
+   "formula": "PAIR_SAME_EP_BEFORE / PAIR_SAME_EP_AFTER"
+  },
+  "PAIR_SAME_EP_X2_LO": {
+   "unit": "x2",
+   "value": 1.6487123933348,
+   "recorded": "test_case_same_steps_bootstrap"
+  },
+  "PAIR_SAME_EP_X2_HI": {
+   "unit": "x2",
+   "value": 1.8646416991817591,
+   "recorded": "test_case_same_steps_bootstrap"
+  },
+  "CASE_T_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='68')['seed'])"
+   },
+   "value": 68
+  },
+  "CASE_T_EP_BEFORE": {
+   "unit": "s1",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='68')['total_s'])"
+   },
+   "value": 289.7
+  },
+  "CASE_T_EP_AFTER": {
+   "unit": "s1",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='68')['total_s'])"
+   },
+   "value": 184.9
+  },
+  "CASE_T_SRV_BEFORE_1D": {
+   "unit": "s1",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='68')['diagnostics_client_s'])"
+   },
+   "value": 144.81232341100258
+  },
+  "CASE_T_SRV_AFTER_1D": {
+   "unit": "s1",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='68')['diagnostics_client_s'])"
+   },
+   "value": 40.19693336399996
+  },
+  "PAIR_RANK_CALLS_BEFORE": {
+   "unit": "count",
+   "value": 119,
+   "recorded": "test_case_ranking_calls"
+  },
+  "PAIR_RANK_CALLS_AFTER": {
+   "unit": "count",
+   "value": 124,
+   "recorded": "test_case_ranking_calls"
+  },
+  "PAIR_SRV_SHARE_BEFORE": {
+   "unit": "pct",
+   "formula": "PAIR_SRV_BEFORE / PAIR_EP_BEFORE * 100"
+  },
+  "PAIR_LLM_SHARE_BEFORE": {
+   "unit": "pct",
+   "formula": "PAIR_LLM_BEFORE / PAIR_EP_BEFORE * 100"
+  },
+  "M2_JUDGE_CUT": {
+   "unit": "count",
+   "value": 4,
+   "recorded": "practice_case_judge"
+  },
+  "PAIR_JUDGE_DRA_BEFORE": {
+   "unit": "pct1",
+   "source": {
+    "file": "results/report/judge_table_test_cases.md",
+    "md5": "68c1817f26009c63dba0c6f9db444073",
+    "read": "md",
+    "expr": "float(starts(ROWS, 'Row', 'Baseline, 12 test cases:')['DRA'])"
+   },
+   "value": 93.3
+  },
+  "PAIR_JUDGE_CUT_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/judge_table_test_cases.md",
+    "md5": "68c1817f26009c63dba0c6f9db444073",
+    "read": "md",
+    "expr": "int(starts(ROWS, 'Row', 'Baseline, 12 test cases:')['Records cut'])"
+   },
+   "value": 11
+  },
+  "PAIR_JUDGE_DRA_AFTER": {
+   "unit": "pct1",
+   "source": {
+    "file": "results/report/judge_table_test_cases.md",
+    "md5": "68c1817f26009c63dba0c6f9db444073",
+    "read": "md",
+    "expr": "float(starts(ROWS, 'Row', 'Optimized, 12 test cases:')['DRA'])"
+   },
+   "value": 91.7
+  },
+  "PAIR_JUDGE_CUT_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/judge_table_test_cases.md",
+    "md5": "68c1817f26009c63dba0c6f9db444073",
+    "read": "md",
+    "expr": "int(starts(ROWS, 'Row', 'Optimized, 12 test cases:')['Records cut'])"
+   },
+   "value": 12
+  },
+  "HEAD_EP_SAME_CALLS": {
+   "unit": "count",
+   "value": 10,
+   "recorded": "test_case_call_comparison"
+  },
+  "PAIR_DIAG_PAIRED": {
+   "unit": "count",
+   "value": 156,
+   "recorded": "test_case_call_comparison"
+  },
+  "PAIR_DIAG_SAME": {
+   "unit": "count",
+   "value": 156,
+   "recorded": "test_case_call_comparison"
+  },
+  "PAIR_DIAG_CALL_BEFORE": {
+   "unit": "s1",
+   "value": 18.340510007147365,
+   "recorded": "test_case_server_call_seconds"
+  },
+  "PAIR_DIAG_CALL_AFTER": {
+   "unit": "s1",
+   "value": 5.107882131320498,
+   "recorded": "test_case_server_call_seconds"
+  },
+  "PAIR_DIAG_RIGHT_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/scores_test_baseline.csv",
+    "md5": "2093f473e0f1e44a87855aeedd6bf697",
+    "read": "csv",
+    "expr": "sum(r['diagnosis_all_correct'] == 'True' for r in ROWS)",
+    "dropped_columns": [
+     "grade"
+    ]
+   },
+   "value": 11
+  },
+  "PAIR_DIAG_RIGHT_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/scores_test_optimized.csv",
+    "md5": "3abb9d5ac874a405502c9c0247607dca",
+    "read": "csv",
+    "expr": "sum(r['diagnosis_all_correct'] == 'True' for r in ROWS)",
+    "dropped_columns": [
+     "grade"
+    ]
+   },
+   "value": 11
+  },
+  "PAIR_FAULTSET_RIGHT_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/scores_test_baseline.csv",
+    "md5": "2093f473e0f1e44a87855aeedd6bf697",
+    "read": "csv",
+    "expr": "sum(r['faulty_set_right'] == 'True' for r in ROWS)",
+    "dropped_columns": [
+     "grade"
+    ]
+   },
+   "value": 12
+  },
+  "PAIR_FAULTSET_RIGHT_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/scores_test_optimized.csv",
+    "md5": "3abb9d5ac874a405502c9c0247607dca",
+    "read": "csv",
+    "expr": "sum(r['faulty_set_right'] == 'True' for r in ROWS)",
+    "dropped_columns": [
+     "grade"
+    ]
+   },
+   "value": 12
+  },
+  "PAIR_END_FAILURE_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/scores_test_baseline.csv",
+    "md5": "2093f473e0f1e44a87855aeedd6bf697",
+    "read": "csv",
+    "expr": "sum(r['end_reason'] == 'failure' for r in ROWS)",
+    "dropped_columns": [
+     "grade"
+    ]
+   },
+   "value": 9
+  },
+  "PAIR_END_FAILURE_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/scores_test_optimized.csv",
+    "md5": "3abb9d5ac874a405502c9c0247607dca",
+    "read": "csv",
+    "expr": "sum(r['end_reason'] == 'failure' for r in ROWS)",
+    "dropped_columns": [
+     "grade"
+    ]
+   },
+   "value": 10
+  },
+  "PAIR_END_STEPS_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/scores_test_baseline.csv",
+    "md5": "2093f473e0f1e44a87855aeedd6bf697",
+    "read": "csv",
+    "expr": "sum(r['end_reason'] == 'max_steps' for r in ROWS)",
+    "dropped_columns": [
+     "grade"
+    ]
+   },
+   "value": 3
+  },
+  "PAIR_END_STEPS_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/scores_test_optimized.csv",
+    "md5": "3abb9d5ac874a405502c9c0247607dca",
+    "read": "csv",
+    "expr": "sum(r['end_reason'] == 'max_steps' for r in ROWS)",
+    "dropped_columns": [
+     "grade"
+    ]
+   },
+   "value": 2
+  },
+  "PAIR_NO_ORDER_BEFORE": {
+   "unit": "count",
+   "value": 10,
+   "recorded": "test_case_work_orders"
+  },
+  "PAIR_NO_ORDER_AFTER": {
+   "unit": "count",
+   "value": 11,
+   "recorded": "test_case_work_orders"
+  },
+  "M2_DIAG_RIGHT_B": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/scores_practice_baseline.csv",
+    "md5": "0af8ae8d0b2e7f8cc76ec5f26f374ece",
+    "read": "csv",
+    "expr": "sum(r['diagnosis_all_correct'] == 'True' for r in ROWS)",
+    "dropped_columns": [
+     "grade"
+    ]
+   },
+   "value": 9
+  },
+  "M2_FAULTSET_RIGHT_B": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/scores_practice_baseline.csv",
+    "md5": "0af8ae8d0b2e7f8cc76ec5f26f374ece",
+    "read": "csv",
+    "expr": "sum(r['faulty_set_right'] == 'True' for r in ROWS)",
+    "dropped_columns": [
+     "grade"
+    ]
+   },
+   "value": 10
+  },
+  "ROOF_PEAK_BW": {
+   "unit": "GBps",
+   "value": 2039.0,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_PEAK_BW']['value']"
+   }
+  },
+  "ROOF_PEAK_BF16": {
+   "unit": "TFLOPS",
+   "value": 312.0,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_PEAK_BF16']['value']"
+   }
+  },
+  "ROOF_RIDGE": {
+   "unit": "FLOPpB",
+   "value": 153.01618440411966,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_RIDGE']['value']"
+   }
+  },
+  "ROOF_WEIGHT_GB": {
+   "unit": "GB",
+   "value": 16.341065728,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_WEIGHT_GB']['value']"
+   }
+  },
+  "ROOF_DEC_AI_MIN": {
+   "unit": "FLOPpB1",
+   "value": 1.1988429847230733,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_DEC_AI_MIN']['value']"
+   }
+  },
+  "ROOF_DEC_AI_MAX": {
+   "unit": "FLOPpB1",
+   "value": 1.631395460675029,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_DEC_AI_MAX']['value']"
+   }
+  },
+  "ROOF_DEC_TBS_MED": {
+   "unit": "TBps2",
+   "value": 1.42334116253696,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_DEC_TBS_MED']['value']"
+   }
+  },
+  "ROOF_DEC_BW_PCT": {
+   "unit": "pct",
+   "value": 69.80584416561844,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_DEC_BW_PCT']['value']"
+   }
+  },
+  "ROOF_DEC_TFLOPS_MED": {
+   "unit": "TFLOPS1",
+   "value": 2.1654423604019204,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_DEC_TFLOPS_MED']['value']"
+   }
+  },
+  "ROOF_DEC_FLOP_PCT": {
+   "unit": "pct1",
+   "value": 0.6940520385903591,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_DEC_FLOP_PCT']['value']"
+   }
+  },
+  "ROOF_DEC_SHARE": {
+   "unit": "pct",
+   "value": 90.05942076572786,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_DEC_SHARE']['value']"
+   }
+  },
+  "ROOF_DEC_WINDOWS": {
+   "unit": "count",
+   "value": 3066,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_DEC_WINDOWS']['value']"
+   }
+  },
+  "AZ_MCP_N": {
+   "unit": "count",
+   "value": 12,
+   "recorded": "no_mcp_run_report"
+  },
+  "AZ_MCP_PASS": {
+   "unit": "count",
+   "value": 12,
+   "recorded": "no_mcp_run_report"
+  },
+  "AZ_HINT_N": {
+   "unit": "count",
+   "value": 10,
+   "recorded": "no_mcp_run_report"
+  },
+  "AZ_HINT_PASS": {
+   "unit": "count",
+   "value": 5,
+   "recorded": "no_mcp_run_report"
+  },
+  "AZ_IN_FLIGHT": {
+   "unit": "count",
+   "value": 16,
+   "recorded": "no_mcp_run_report"
+  },
+  "PAIR_GPU_MEM_GB_BEFORE": {
+   "unit": "GB",
+   "value": 71.046875,
+   "recorded": "gpu_readings_baseline"
+  },
+  "PAIR_GPU_SRV_SAMPLES_BEFORE": {
+   "unit": "count",
+   "value": 600,
+   "recorded": "gpu_readings_in_server_calls"
+  },
+  "PAIR_GPU_SRV_ZERO_BEFORE": {
+   "unit": "count",
+   "value": 598,
+   "recorded": "gpu_readings_in_server_calls"
+  },
+  "VM_USD_PER_HOUR": {
+   "unit": "usd2",
+   "value": 3.1213,
+   "recorded": "gpu_machine_price"
+  },
+  "PAIR_EP_USD_BEFORE": {
+   "unit": "usd2",
+   "formula": "VM_USD_PER_HOUR * PAIR_EP_BEFORE / 3600"
+  },
+  "DEMO_CASE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], episode='seed000068')['seed'])"
+   },
+   "value": 68
+  },
+  "DEMO_RANK_LAST_B": {
+   "unit": "s1",
+   "value": 30.90330431700022,
+   "recorded": "trace_case_68_baseline"
+  },
+  "DEMO_RANK_LAST_O": {
+   "unit": "s1",
+   "value": 8.54535914600001,
+   "recorded": "trace_case_68_optimized"
+  },
+  "DEMO_STEP6_B": {
+   "unit": "s1",
+   "value": 6.545925245000035,
+   "recorded": "trace_case_68_baseline"
+  },
+  "DEMO_STEP6_O": {
+   "unit": "s1",
+   "value": 3.660058258999925,
+   "recorded": "trace_case_68_optimized"
+  },
+  "DEMO_STEP10_B": {
+   "unit": "s1",
+   "value": 7.203767068000161,
+   "recorded": "trace_case_68_baseline"
+  },
+  "DEMO_STEP10_O": {
+   "unit": "s1",
+   "value": 2.6689176390000284,
+   "recorded": "trace_case_68_optimized"
+  },
+  "DEMO_STEP14_B": {
+   "unit": "s1",
+   "value": 8.908304507000139,
+   "recorded": "trace_case_68_baseline"
+  },
+  "DEMO_STEP14_O": {
+   "unit": "s1",
+   "value": 2.3029937589999463,
+   "recorded": "trace_case_68_optimized"
+  },
+  "DEMO_STEP16_B": {
+   "unit": "s1",
+   "value": 3.801687977000256,
+   "recorded": "trace_case_68_baseline"
+  },
+  "DEMO_STEP16_O": {
+   "unit": "s1",
+   "value": 0.6902230249997956,
+   "recorded": "trace_case_68_optimized"
+  },
+  "DEMO_STEP20_B": {
+   "unit": "s1",
+   "value": 10.659141517000535,
+   "recorded": "trace_case_68_baseline"
+  },
+  "DEMO_STEP20_O": {
+   "unit": "s1",
+   "value": 2.7033357909995175,
+   "recorded": "trace_case_68_optimized"
+  },
+  "DEMO_STEP21_B": {
+   "unit": "s1",
+   "value": 4.884086197000215,
+   "recorded": "trace_case_68_baseline"
+  },
+  "DEMO_STEP21_O": {
+   "unit": "s1",
+   "value": 0.8081200369997532,
+   "recorded": "trace_case_68_optimized"
+  },
+  "DEMO_STEP23_B": {
+   "unit": "s1",
+   "value": 29.110504853000748,
+   "recorded": "trace_case_68_baseline"
+  },
+  "DEMO_STEP23_O": {
+   "unit": "s1",
+   "value": 8.292357829000139,
+   "recorded": "trace_case_68_optimized"
+  },
+  "DEMO_STEP24_B": {
+   "unit": "s1",
+   "value": 5.724586948999786,
+   "recorded": "trace_case_68_baseline"
+  },
+  "DEMO_STEP24_O": {
+   "unit": "s1",
+   "value": 0.8416870660003042,
+   "recorded": "trace_case_68_optimized"
+  },
+  "DEMO_STEP26_B": {
+   "unit": "s1",
+   "value": 30.189710697999544,
+   "recorded": "trace_case_68_baseline"
+  },
+  "DEMO_STEP26_O": {
+   "unit": "s1",
+   "value": 8.844602981000207,
+   "recorded": "trace_case_68_optimized"
+  },
+  "DEMO_STEP27_B": {
+   "unit": "s1",
+   "value": 6.881304083000941,
+   "recorded": "trace_case_68_baseline"
+  },
+  "DEMO_STEP27_O": {
+   "unit": "s1",
+   "value": 0.8392778320003345,
+   "recorded": "trace_case_68_optimized"
+  },
+  "DEMO_STEP29_B": {
+   "unit": "s1",
+   "value": 30.90330431700022,
+   "recorded": "trace_case_68_baseline"
+  },
+  "DEMO_STEP29_O": {
+   "unit": "s1",
+   "value": 8.54535914600001,
+   "recorded": "trace_case_68_optimized"
+  },
+  "DEMO_STEPS": {
+   "unit": "count",
+   "value": 30,
+   "recorded": "trace_case_68_baseline"
+  },
+  "DEMO_DIAG_CALLS": {
+   "unit": "count",
+   "value": 11,
+   "recorded": "trace_case_68_baseline"
+  },
+  "ND_THINK_S_PER_CYCLE": {
+   "unit": "s0",
+   "value": 10,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_HORIZON": {
+   "unit": "count",
+   "value": 60,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_HAZARD_BASE": {
+   "unit": "text",
+   "value": "0.01",
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_HAZARD_DEPTH": {
+   "unit": "text",
+   "value": "1",
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_COMBOS": {
+   "unit": "count",
+   "value": 144,
+   "recorded": "dataset_blocks"
+  },
+  "APP_SEGMENT": {
+   "unit": "count",
+   "value": 5,
+   "recorded": "dataset_blocks"
+  },
+  "APP_CYCLE_S": {
+   "unit": "s0",
+   "value": 60,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_CH_T1": {
+   "unit": "count",
+   "value": 6,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_CH_T2": {
+   "unit": "count",
+   "value": 9,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_CH_T3": {
+   "unit": "count",
+   "value": 17,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_PRICE_T1": {
+   "unit": "count",
+   "value": 1,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_PRICE_T2": {
+   "unit": "count",
+   "value": 3,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_PRICE_T3": {
+   "unit": "count",
+   "value": 10,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_LEVELS_COOLER": {
+   "unit": "text",
+   "value": "100, 20, 3",
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_LEVELS_VALVE": {
+   "unit": "text",
+   "value": "100, 90, 80, 73",
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_LEVELS_PUMP": {
+   "unit": "text",
+   "value": "0, 1, 2",
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_LEVELS_ACC": {
+   "unit": "text",
+   "value": "130, 115, 100, 90",
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_PART_COOLER": {
+   "unit": "count",
+   "value": 20,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_PART_VALVE": {
+   "unit": "count",
+   "value": 20,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_PART_PUMP": {
+   "unit": "count",
+   "value": 30,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_PART_ACC": {
+   "unit": "count",
+   "value": 20,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_DOWN_COOLER": {
+   "unit": "count",
+   "value": 1,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_DOWN_VALVE": {
+   "unit": "count",
+   "value": 1,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_DOWN_PUMP": {
+   "unit": "count",
+   "value": 2,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_DOWN_ACC": {
+   "unit": "count",
+   "value": 1,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_REPAIR_CHARGE": {
+   "unit": "count",
+   "value": 20,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_VISIT": {
+   "unit": "count",
+   "value": 15,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_MISDIAG": {
+   "unit": "count",
+   "value": 15,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_LEAD": {
+   "unit": "count",
+   "value": 3,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_EM_LEAD": {
+   "unit": "count",
+   "value": 1,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_EM_SURCHARGE": {
+   "unit": "text",
+   "value": "2",
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_EM_HOLD": {
+   "unit": "count",
+   "value": 10,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_LOSS_PER_LEVEL": {
+   "unit": "count",
+   "value": 1.0,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_STOP_RATE": {
+   "unit": "count",
+   "value": 5,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_FAIL_PATIENCE": {
+   "unit": "count",
+   "value": 10,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_FAIL_PENALTY": {
+   "unit": "count",
+   "value": 50,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_HIST_P_HEALTHY": {
+   "unit": "text",
+   "value": "0.4",
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_HIST_P_DEGRADED": {
+   "unit": "text",
+   "value": "0.3",
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_HIST_AGE_MIN": {
+   "unit": "count",
+   "value": 5,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_HIST_AGE_MAX": {
+   "unit": "count",
+   "value": 80,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_BUDGET": {
+   "unit": "count",
+   "value": 300,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_MAX_STEPS": {
+   "unit": "count",
+   "value": 60,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_WALL_S": {
+   "unit": "s0",
+   "value": 1800,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_FAULT_MIN": {
+   "unit": "count",
+   "value": 1,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_FAULT_MAX": {
+   "unit": "count",
+   "value": 2,
+   "recorded": "baseline_test_run_record"
+  },
+  "APP_W_COST": {
+   "unit": "text",
+   "source": {
+    "file": "results/report/registered_analysis_4f5b348d.json",
+    "md5": "6e9f80233ac84b898f090a0030335de0",
+    "read": "json",
+    "expr": "'{:g}'.format(J['reward']['w_c'])"
+   },
+   "value": "0.2"
+  },
+  "APP_W_DELAY": {
+   "unit": "text",
+   "source": {
+    "file": "results/report/registered_analysis_4f5b348d.json",
+    "md5": "6e9f80233ac84b898f090a0030335de0",
+    "read": "json",
+    "expr": "'{:g}'.format(J['reward']['w_t'])"
+   },
+   "value": "0.1"
+  },
+  "APP_COST_CAP": {
+   "unit": "text",
+   "source": {
+    "file": "results/report/registered_analysis_4f5b348d.json",
+    "md5": "6e9f80233ac84b898f090a0030335de0",
+    "read": "json",
+    "expr": "'{:g}'.format(J['reward']['cost_cap'])"
+   },
+   "value": "1.5"
+  },
+  "APP_DECL_CREDIT": {
+   "unit": "text",
+   "source": {
+    "file": "results/report/registered_analysis_4f5b348d.json",
+    "md5": "6e9f80233ac84b898f090a0030335de0",
+    "read": "json",
+    "expr": "'{:g}'.format(J['reward']['declaration_credit'])"
+   },
+   "value": "0.5"
+  },
+  "GPU_CARD_GB": {
+   "unit": "GB",
+   "value": 80.0,
+   "recorded": "baseline_test_run_record"
+  },
+  "ND_CLOCK_GAP_FIRST": {
+   "unit": "s2",
+   "value": 0.3505513809986951,
+   "recorded": "replay_nondeterminism"
+  },
+  "ND_CLOCK_GAP_MAX_SAME": {
+   "unit": "s2",
+   "value": 0.16946275000645983,
+   "recorded": "replay_nondeterminism"
+  },
+  "ND_CLOCK_GAP_SECOND": {
+   "unit": "s2",
+   "value": 0.06426418400405964,
+   "recorded": "replay_nondeterminism"
+  },
+  "ND_FIRST_REPLY_TOK_EARLY": {
+   "unit": "count",
+   "value": 484,
+   "recorded": "replay_nondeterminism"
+  },
+  "ND_FIRST_REPLY_TOK_LATE": {
+   "unit": "count",
+   "value": 850,
+   "recorded": "replay_nondeterminism"
+  },
+  "ND_JUDGE_EP_N": {
+   "unit": "count",
+   "value": 24,
+   "recorded": "replay_judge"
+  },
+  "ND_JUDGE_STARTS_SAME": {
+   "unit": "count",
+   "value": 10,
+   "recorded": "replay_judge"
+  },
+  "VM_VCPUS": {
+   "unit": "count",
+   "value": 12,
+   "recorded": "machine_type"
+  },
+  "CPU_BUSY_BEFORE": {
+   "unit": "ratio",
+   "formula": "PAIR_CPU_UTIL_BEFORE / 100 * VM_VCPUS"
+  },
+  "CPU_BUSY_AFTER": {
+   "unit": "ratio",
+   "formula": "PAIR_CPU_UTIL_AFTER / 100 * VM_VCPUS"
+  },
+  "APP_KEPT_FILTERS": {
+   "unit": "count",
+   "value": 3,
+   "recorded": "code_constants"
+  },
+  "APP_TOP_K": {
+   "unit": "count",
+   "value": 5,
+   "recorded": "code_constants"
+  },
+  "APP_SAMPLER_S": {
+   "unit": "s0",
+   "value": 5,
+   "recorded": "code_constants"
+  },
+  "APP_RESAMPLES": {
+   "unit": "text",
+   "value": "10,000",
+   "recorded": "test_case_bootstrap"
+  },
+  "APP_BOOT_SEED": {
+   "unit": "count",
+   "value": 0,
+   "recorded": "test_case_bootstrap"
+  },
+  "PAIR_EP_PER_GPU_HOUR_BEFORE": {
+   "unit": "perh1",
+   "source": {
+    "file": "results/report/profile_test_baseline_cells.json",
+    "md5": "3847c6e131ade7de900a32661b1ec35a",
+    "read": "json",
+    "expr": "J['jobs'][0]['ending_per_card_hour']"
+   },
+   "value": 7.8817733990147785
+  },
+  "PAIR_JOB_WINDOW_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline_cells.json",
+    "md5": "3847c6e131ade7de900a32661b1ec35a",
+    "read": "json",
+    "expr": "J['jobs'][0]['window_s']"
+   },
+   "value": 5481
+  },
+  "PAIR_OUT_TPS_BEFORE": {
+   "unit": "tps1",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "mean(float(r['output_tokens_per_call_second']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)])"
+   },
+   "value": 65.68597499236172
+  },
+  "PAIR_EP_PER_GPU_HOUR_AFTER": {
+   "unit": "perh1",
+   "source": {
+    "file": "results/report/profile_test_optimized_cells.json",
+    "md5": "1dbbbbb0ee84637fb2ca0e33e1a1cfba",
+    "read": "json",
+    "expr": "J['jobs'][0]['ending_per_card_hour']"
+   },
+   "value": 14.252721873968987
+  },
+  "PAIR_JOB_WINDOW_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized_cells.json",
+    "md5": "1dbbbbb0ee84637fb2ca0e33e1a1cfba",
+    "read": "json",
+    "expr": "J['jobs'][0]['window_s']"
+   },
+   "value": 3031
+  },
+  "PAIR_OUT_TPS_AFTER": {
+   "unit": "tps1",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "mean(float(r['output_tokens_per_call_second']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)])"
+   },
+   "value": 65.2388218383487
+  },
+  "PAIR_GPU_KJ_AFTER": {
+   "unit": "k",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "mean(float(r['gpu_energy_j']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)]) / 1000"
+   },
+   "value": 50.713484017735716
+  },
+  "PAIR_EP_PER_GPU_HOUR_GAIN": {
+   "unit": "pct",
+   "formula": "100 * PAIR_EP_PER_GPU_HOUR_AFTER / PAIR_EP_PER_GPU_HOUR_BEFORE - 100"
+  },
+  "PAIR_GPU_MEM_GB_AFTER": {
+   "unit": "GB",
+   "value": 71.044921875,
+   "recorded": "gpu_readings_optimized"
+  },
+  "PAIR_CASE1_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='50')['seed'])"
+   },
+   "value": 50
+  },
+  "PAIR_CASE1_EP_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='50')['total_s'])"
+   },
+   "value": 508.0
+  },
+  "PAIR_CASE1_SRV_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='50')['diagnostics_client_s'])"
+   },
+   "value": 42.0641189930011
+  },
+  "PAIR_CASE1_LLM_CALLS_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='50')['model_calls'])"
+   },
+   "value": 54
+  },
+  "PAIR_CASE1_EP_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='50')['total_s'])"
+   },
+   "value": 202.8
+  },
+  "PAIR_CASE1_SRV_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='50')['diagnostics_client_s'])"
+   },
+   "value": 85.37746184099977
+  },
+  "PAIR_CASE1_LLM_CALLS_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='50')['model_calls'])"
+   },
+   "value": 11
+  },
+  "PAIR_CASE2_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='51')['seed'])"
+   },
+   "value": 51
+  },
+  "PAIR_CASE2_EP_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='51')['total_s'])"
+   },
+   "value": 350.9
+  },
+  "PAIR_CASE2_SRV_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='51')['diagnostics_client_s'])"
+   },
+   "value": 210.45504946399888
+  },
+  "PAIR_CASE2_LLM_CALLS_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='51')['model_calls'])"
+   },
+   "value": 13
+  },
+  "PAIR_CASE2_EP_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='51')['total_s'])"
+   },
+   "value": 202.2
+  },
+  "PAIR_CASE2_SRV_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='51')['diagnostics_client_s'])"
+   },
+   "value": 61.91905411100015
+  },
+  "PAIR_CASE2_LLM_CALLS_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='51')['model_calls'])"
+   },
+   "value": 13
+  },
+  "PAIR_CASE3_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='56')['seed'])"
+   },
+   "value": 56
+  },
+  "PAIR_CASE3_EP_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='56')['total_s'])"
+   },
+   "value": 370.3
+  },
+  "PAIR_CASE3_SRV_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='56')['diagnostics_client_s'])"
+   },
+   "value": 237.9436810719999
+  },
+  "PAIR_CASE3_LLM_CALLS_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='56')['model_calls'])"
+   },
+   "value": 11
+  },
+  "PAIR_CASE3_EP_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='56')['total_s'])"
+   },
+   "value": 195.3
+  },
+  "PAIR_CASE3_SRV_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='56')['diagnostics_client_s'])"
+   },
+   "value": 62.902101556999696
+  },
+  "PAIR_CASE3_LLM_CALLS_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='56')['model_calls'])"
+   },
+   "value": 11
+  },
+  "PAIR_CASE4_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='57')['seed'])"
+   },
+   "value": 57
+  },
+  "PAIR_CASE4_EP_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='57')['total_s'])"
+   },
+   "value": 559.1
+  },
+  "PAIR_CASE4_SRV_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='57')['diagnostics_client_s'])"
+   },
+   "value": 370.34191592599564
+  },
+  "PAIR_CASE4_LLM_CALLS_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='57')['model_calls'])"
+   },
+   "value": 20
+  },
+  "PAIR_CASE4_EP_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='57')['total_s'])"
+   },
+   "value": 277.9
+  },
+  "PAIR_CASE4_SRV_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='57')['diagnostics_client_s'])"
+   },
+   "value": 91.27924526700053
+  },
+  "PAIR_CASE4_LLM_CALLS_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='57')['model_calls'])"
+   },
+   "value": 20
+  },
+  "PAIR_CASE5_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='59')['seed'])"
+   },
+   "value": 59
+  },
+  "PAIR_CASE5_EP_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='59')['total_s'])"
+   },
+   "value": 407.8
+  },
+  "PAIR_CASE5_SRV_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='59')['diagnostics_client_s'])"
+   },
+   "value": 294.4342448439966
+  },
+  "PAIR_CASE5_LLM_CALLS_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='59')['model_calls'])"
+   },
+   "value": 12
+  },
+  "PAIR_CASE5_EP_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='59')['total_s'])"
+   },
+   "value": 192.0
+  },
+  "PAIR_CASE5_SRV_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='59')['diagnostics_client_s'])"
+   },
+   "value": 78.42324400100098
+  },
+  "PAIR_CASE5_LLM_CALLS_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='59')['model_calls'])"
+   },
+   "value": 12
+  },
+  "PAIR_CASE6_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='68')['seed'])"
+   },
+   "value": 68
+  },
+  "PAIR_CASE6_EP_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='68')['total_s'])"
+   },
+   "value": 289.7
+  },
+  "PAIR_CASE6_SRV_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='68')['diagnostics_client_s'])"
+   },
+   "value": 144.81232341100258
+  },
+  "PAIR_CASE6_LLM_CALLS_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='68')['model_calls'])"
+   },
+   "value": 11
+  },
+  "PAIR_CASE6_EP_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='68')['total_s'])"
+   },
+   "value": 184.9
+  },
+  "PAIR_CASE6_SRV_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='68')['diagnostics_client_s'])"
+   },
+   "value": 40.19693336399996
+  },
+  "PAIR_CASE6_LLM_CALLS_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='68')['model_calls'])"
+   },
+   "value": 11
+  },
+  "PAIR_CASE7_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='70')['seed'])"
+   },
+   "value": 70
+  },
+  "PAIR_CASE7_EP_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='70')['total_s'])"
+   },
+   "value": 393.0
+  },
+  "PAIR_CASE7_SRV_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='70')['diagnostics_client_s'])"
+   },
+   "value": 256.80965969900353
+  },
+  "PAIR_CASE7_LLM_CALLS_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='70')['model_calls'])"
+   },
+   "value": 13
+  },
+  "PAIR_CASE7_EP_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='70')['total_s'])"
+   },
+   "value": 205.3
+  },
+  "PAIR_CASE7_SRV_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='70')['diagnostics_client_s'])"
+   },
+   "value": 69.27249708700037
+  },
+  "PAIR_CASE7_LLM_CALLS_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='70')['model_calls'])"
+   },
+   "value": 13
+  },
+  "PAIR_CASE8_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='71')['seed'])"
+   },
+   "value": 71
+  },
+  "PAIR_CASE8_EP_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='71')['total_s'])"
+   },
+   "value": 252.5
+  },
+  "PAIR_CASE8_SRV_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='71')['diagnostics_client_s'])"
+   },
+   "value": 114.26796374500191
+  },
+  "PAIR_CASE8_LLM_CALLS_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='71')['model_calls'])"
+   },
+   "value": 10
+  },
+  "PAIR_CASE8_EP_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='71')['total_s'])"
+   },
+   "value": 170.3
+  },
+  "PAIR_CASE8_SRV_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='71')['diagnostics_client_s'])"
+   },
+   "value": 32.02730291700027
+  },
+  "PAIR_CASE8_LLM_CALLS_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='71')['model_calls'])"
+   },
+   "value": 10
+  },
+  "PAIR_CASE9_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='76')['seed'])"
+   },
+   "value": 76
+  },
+  "PAIR_CASE9_EP_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='76')['total_s'])"
+   },
+   "value": 369.5
+  },
+  "PAIR_CASE9_SRV_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='76')['diagnostics_client_s'])"
+   },
+   "value": 234.4367421079933
+  },
+  "PAIR_CASE9_LLM_CALLS_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='76')['model_calls'])"
+   },
+   "value": 13
+  },
+  "PAIR_CASE9_EP_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='76')['total_s'])"
+   },
+   "value": 200.3
+  },
+  "PAIR_CASE9_SRV_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='76')['diagnostics_client_s'])"
+   },
+   "value": 65.168241252999
+  },
+  "PAIR_CASE9_LLM_CALLS_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='76')['model_calls'])"
+   },
+   "value": 13
+  },
+  "PAIR_CASE10_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='77')['seed'])"
+   },
+   "value": 77
+  },
+  "PAIR_CASE10_EP_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='77')['total_s'])"
+   },
+   "value": 328.5
+  },
+  "PAIR_CASE10_SRV_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='77')['diagnostics_client_s'])"
+   },
+   "value": 210.4778728579968
+  },
+  "PAIR_CASE10_LLM_CALLS_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='77')['model_calls'])"
+   },
+   "value": 12
+  },
+  "PAIR_CASE10_EP_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='77')['total_s'])"
+   },
+   "value": 175.8
+  },
+  "PAIR_CASE10_SRV_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='77')['diagnostics_client_s'])"
+   },
+   "value": 57.90670953600056
+  },
+  "PAIR_CASE10_LLM_CALLS_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='77')['model_calls'])"
+   },
+   "value": 12
+  },
+  "PAIR_CASE11_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='85')['seed'])"
+   },
+   "value": 85
+  },
+  "PAIR_CASE11_EP_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='85')['total_s'])"
+   },
+   "value": 731.8
+  },
+  "PAIR_CASE11_SRV_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='85')['diagnostics_client_s'])"
+   },
+   "value": 383.96502009800133
+  },
+  "PAIR_CASE11_LLM_CALLS_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='85')['model_calls'])"
+   },
+   "value": 36
+  },
+  "PAIR_CASE11_EP_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='85')['total_s'])"
+   },
+   "value": 462.7
+  },
+  "PAIR_CASE11_SRV_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='85')['diagnostics_client_s'])"
+   },
+   "value": 115.05016454299856
+  },
+  "PAIR_CASE11_LLM_CALLS_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='85')['model_calls'])"
+   },
+   "value": 36
+  },
+  "PAIR_CASE12_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='89')['seed'])"
+   },
+   "value": 89
+  },
+  "PAIR_CASE12_EP_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='89')['total_s'])"
+   },
+   "value": 880.8
+  },
+  "PAIR_CASE12_SRV_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='89')['diagnostics_client_s'])"
+   },
+   "value": 491.3894278559965
+  },
+  "PAIR_CASE12_LLM_CALLS_BEFORE": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='89')['model_calls'])"
+   },
+   "value": 54
+  },
+  "PAIR_CASE12_EP_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='89')['total_s'])"
+   },
+   "value": 522.9
+  },
+  "PAIR_CASE12_SRV_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "float(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='89')['diagnostics_client_s'])"
+   },
+   "value": 134.0652506569977
+  },
+  "PAIR_CASE12_LLM_CALLS_AFTER": {
+   "unit": "count",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "int(row([r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)], seed='89')['model_calls'])"
+   },
+   "value": 54
+  },
+  "PAIR_SRV_CONTRIB": {
+   "unit": "pct1",
+   "formula": "(PAIR_SRV_BEFORE - PAIR_SRV_AFTER) / PAIR_EP_BEFORE * 100"
+  },
+  "PAIR_LLM_CONTRIB": {
+   "unit": "pct1",
+   "formula": "(PAIR_LLM_BEFORE - PAIR_LLM_AFTER) / PAIR_EP_BEFORE * 100"
+  },
+  "PAIR_LLM_CUT": {
+   "unit": "pct",
+   "formula": "100 - 100 * PAIR_LLM_AFTER / PAIR_LLM_BEFORE"
+  },
+  "PAIR_LLM_CALLS_AFTER": {
+   "unit": "count",
+   "value": 18.0,
+   "recorded": "test_case_bootstrap"
+  },
+  "PRED_LLM_RATIO_LO": {
+   "unit": "x2",
+   "value": 0.8,
+   "recorded": "registered_prediction"
+  },
+  "PRED_SRV_SHARE_LO": {
+   "unit": "pct",
+   "value": 20.0,
+   "recorded": "registered_prediction"
+  },
+  "PRED_LLM_RATIO_HI": {
+   "unit": "x2",
+   "value": 1.25,
+   "recorded": "registered_prediction"
+  },
+  "PRED_SRV_SHARE_HI": {
+   "unit": "pct",
+   "value": 55.0,
+   "recorded": "registered_prediction"
+  },
+  "PAIR_SAME_SRV_BEFORE": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_baseline.csv",
+    "md5": "5caed6d1255752845f2f3e48617cf93a",
+    "read": "csv",
+    "expr": "mean(float(r['diagnostics_client_s']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)] if r['seed'] in ['51', '56', '59', '68', '70', '71', '76', '77', '85', '89'])"
+   },
+   "value": 257.8991985154991
+  },
+  "PAIR_SAME_SRV_AFTER": {
+   "unit": "s",
+   "source": {
+    "file": "results/report/profile_test_optimized.csv",
+    "md5": "3dbef0e269c913fbef016140f86079c5",
+    "read": "csv",
+    "expr": "mean(float(r['diagnostics_client_s']) for r in [r for r in ROWS if not r['left_out'] and r['total_s'] not in ('', None)] if r['seed'] in ['51', '56', '59', '68', '70', '71', '76', '77', '85', '89'])"
+   },
+   "value": 71.69314990259973
+  },
+  "PAIR_SAME_SRV_SHARE_BEFORE": {
+   "unit": "pct1",
+   "formula": "PAIR_SAME_SRV_BEFORE / PAIR_SAME_EP_BEFORE * 100"
+  },
+  "PAIR_SAME_SRV_X2": {
+   "unit": "x2",
+   "formula": "PAIR_SAME_SRV_BEFORE / PAIR_SAME_SRV_AFTER"
+  },
+  "PAIR_SAME_AMDAHL_X3": {
+   "unit": "x3",
+   "formula": "PAIR_SAME_EP_BEFORE / (PAIR_SAME_EP_BEFORE - PAIR_SAME_SRV_BEFORE + PAIR_SAME_SRV_AFTER)"
+  },
+  "PAIR_SAME_EP_X3": {
+   "unit": "x3",
+   "formula": "PAIR_SAME_EP_BEFORE / PAIR_SAME_EP_AFTER"
+  },
+  "PAIR_SAME_SRV_CONTRIB": {
+   "unit": "pct1",
+   "formula": "(PAIR_SAME_SRV_BEFORE - PAIR_SAME_SRV_AFTER) / PAIR_SAME_EP_BEFORE * 100"
+  },
+  "PAIR_AMDAHL_CEIL_X2": {
+   "unit": "x2",
+   "formula": "PAIR_EP_BEFORE / (PAIR_EP_BEFORE - PAIR_SRV_BEFORE)"
+  },
+  "PAIR_AMDAHL_X2": {
+   "unit": "x2",
+   "formula": "PAIR_EP_BEFORE / (PAIR_EP_BEFORE - PAIR_SRV_BEFORE + PAIR_SRV_AFTER)"
+  },
+  "PAIR_GPU_KJ_CUT": {
+   "unit": "pct",
+   "formula": "100 - 100 * PAIR_GPU_KJ_AFTER / PAIR_GPU_KJ_BEFORE"
+  },
+  "PAIR_GPU_MEAN_W_BEFORE": {
+   "unit": "W",
+   "formula": "1000 * PAIR_GPU_KJ_BEFORE / PAIR_EP_BEFORE"
+  },
+  "PAIR_GPU_MEAN_W_AFTER": {
+   "unit": "W",
+   "formula": "1000 * PAIR_GPU_KJ_AFTER / PAIR_EP_AFTER"
+  },
+  "ROOF_DEC_TPS_MED_2D": {
+   "unit": "tps2",
+   "value": 71.78,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_DEC_TPS_MED']['value']"
+   }
+  },
+  "ROOF_WEIGHT_GB1": {
+   "unit": "GB1",
+   "value": 16.341065728,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_WEIGHT_GB']['value']"
+   }
+  },
+  "ROOF_KV_KB": {
+   "unit": "kB2",
+   "value": 163.84,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_KV_KB']['value']"
+   }
+  },
+  "ROOF_DEC_AI_MED": {
+   "unit": "FLOPpB2",
+   "value": 1.5238625459754491,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_DEC_AI_MED']['value']"
+   }
+  },
+  "ROOF_DEC_MS0": {
+   "unit": "ms1",
+   "value": 11.923223406886754,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_DEC_MS0']['value']"
+   }
+  },
+  "ROOF_DEC_MS_PER_K": {
+   "unit": "ms3",
+   "value": 0.09370529536915634,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_DEC_MS_PER_K']['value']"
+   }
+  },
+  "ROOF_DEC_FIT_R2": {
+   "unit": "r3",
+   "value": 0.9982154535153758,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "J['values']['ROOF_DEC_FIT_R2']['value']"
+   }
+  },
+  "ROOF_DEC_CTX_MED": {
+   "unit": "count",
+   "value": 21101.0,
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "(lambda c: (c[(len(c) - 1) // 2] + c[len(c) // 2]) / 2)(sorted(r[0] for r in J['rows']))"
+   }
+  },
+  "ROOF_DEC_CTX_MED_TEXT": {
+   "unit": "text",
+   "value": "21,101",
+   "source": {
+    "file": "results/report/serving_batches.csv",
+    "md5": "7b96cbd303b0743a66f69ee360060b92",
+    "read": "roofline",
+    "expr": "'{:,.0f}'.format((lambda c: (c[(len(c) - 1) // 2] + c[len(c) // 2]) / 2)(sorted(r[0] for r in J['rows'])))"
+   }
+  },
+  "ROOF_DEC_GBS_MED": {
+   "unit": "GBps",
+   "formula": "ROOF_DEC_TBS_MED * 1000"
+  },
+  "ROOF_TPS_BOUND_ZERO": {
+   "unit": "tps1",
+   "formula": "ROOF_PEAK_BW / ROOF_WEIGHT_GB"
+  },
+  "ROOF_TPS_BOUND_MED": {
+   "unit": "tps1",
+   "formula": "ROOF_PEAK_BW / (ROOF_WEIGHT_GB + ROOF_KV_KB * ROOF_DEC_CTX_MED / 1000000)"
+  },
+  "ROOF_MS0_BOUND": {
+   "unit": "ms1",
+   "formula": "1000 * ROOF_WEIGHT_GB / ROOF_PEAK_BW"
+  },
+  "ROOF_MS_PER_K_BOUND": {
+   "unit": "ms3",
+   "formula": "ROOF_KV_KB / ROOF_PEAK_BW"
+  },
+  "CFG_HIDDEN": {
+   "unit": "count",
+   "value": 4096,
+   "recorded": "model_configuration"
+  },
+  "CFG_FFN": {
+   "unit": "count",
+   "value": 12800,
+   "recorded": "model_configuration"
+  },
+  "CFG_LAYERS": {
+   "unit": "count",
+   "value": 40,
+   "recorded": "model_configuration"
+  },
+  "CFG_HEADS": {
+   "unit": "count",
+   "value": 32,
+   "recorded": "model_configuration"
+  },
+  "CFG_KV_HEADS": {
+   "unit": "count",
+   "value": 8,
+   "recorded": "model_configuration"
+  },
+  "CFG_VOCAB": {
+   "unit": "count",
+   "value": 49159,
+   "recorded": "model_configuration"
+  },
+  "CFG_HEAD_DIM": {
+   "unit": "count",
+   "formula": "CFG_HIDDEN / CFG_HEADS"
+  },
+  "CFG_WEIGHTS_B": {
+   "unit": "B2",
+   "formula": "(CFG_LAYERS * (CFG_HIDDEN * (2 * CFG_HIDDEN + 2 * CFG_KV_HEADS * CFG_HEAD_DIM) + 3 * CFG_HIDDEN * CFG_FFN) + CFG_VOCAB * CFG_HIDDEN) / 1000000000"
+  },
+  "MCP_ALPHA": {
+   "unit": "p2",
+   "source": {
+    "file": "CausalDiagnosis/mcp_servers/Causal_Diagnosis_MCP/advice/conformal_intervals.py",
+    "md5": "85e14644ab67fbf4b30d22da2941ec63",
+    "read": "line",
+    "line": 27,
+    "expr": "float(re.match(r'^DEFAULT_ALPHA = ([0-9.]+)  #', LINE).group(1))"
+   },
+   "value": 0.05
+  },
+  "MCP_FITS_FOR_LEVEL": {
+   "unit": "count",
+   "source": {
+    "file": "CausalDiagnosis/mcp_servers/Causal_Diagnosis_MCP/advice/conformal_intervals.py",
+    "md5": "85e14644ab67fbf4b30d22da2941ec63",
+    "read": "line",
+    "line": 27,
+    "expr": "int(-(-((2 - float(re.match(r'^DEFAULT_ALPHA = ([0-9.]+)  #', LINE).group(1))) / float(re.match(r'^DEFAULT_ALPHA = ([0-9.]+)  #', LINE).group(1)) - 1e-9) // 1))"
+   },
+   "value": 39
+  },
+  "MCP_BLOCKS_FOR_LEVEL": {
+   "unit": "count",
+   "source": {
+    "file": "CausalDiagnosis/mcp_servers/Causal_Diagnosis_MCP/advice/conformal_intervals.py",
+    "md5": "85e14644ab67fbf4b30d22da2941ec63",
+    "read": "line",
+    "line": 27,
+    "expr": "int(-(-((1 - float(re.match(r'^DEFAULT_ALPHA = ([0-9.]+)  #', LINE).group(1)) - 1e-9) / float(re.match(r'^DEFAULT_ALPHA = ([0-9.]+)  #', LINE).group(1))) // 1))"
+   },
+   "value": 19
+  },
+  "MCP_SAMPLES": {
+   "unit": "count",
+   "source": {
+    "file": "CausalDiagnosis/mcp_servers/Causal_Diagnosis_MCP/advice/decision_rule.py",
+    "md5": "946c9eb1c45d2a68a025f7fd30c21e89",
+    "read": "line",
+    "line": 33,
+    "expr": "int(re.match(r'^MONTE_CARLO_SAMPLES = (\\d+)  #', LINE).group(1))"
+   },
+   "value": 512
+  },
+  "MCP_SEED": {
+   "unit": "count",
+   "source": {
+    "file": "CausalDiagnosis/mcp_servers/Causal_Diagnosis_MCP/advice/decision_rule.py",
+    "md5": "946c9eb1c45d2a68a025f7fd30c21e89",
+    "read": "line",
+    "line": 34,
+    "expr": "int(re.match(r'^MONTE_CARLO_SEED = (\\d+)  #', LINE).group(1))"
+   },
+   "value": 0
+  },
+  "MCP_RESAMPLES": {
+   "unit": "count",
+   "value": 200,
+   "recorded": "trace_case_50_baseline"
+  },
+  "MCP_CAL_BLOCKS": {
+   "unit": "count",
+   "formula": "APP_COMBOS - 1"
+  },
+  "M2_REPEAT_SESSION_2D": {
+   "unit": "s2",
+   "value": 0.620000000000033,
+   "recorded": "practice_case_comparison"
+  },
+  "M2_REPEAT_RESTART": {
+   "unit": "s",
+   "value": 54.85,
+   "recorded": "job_log_warmup"
+  },
+  "M2_RATIO_SRV": {
+   "unit": "x3",
+   "value": 0.302704238968923,
+   "recorded": "practice_case_comparison"
+  },
+  "M2_RATIO_SRV_LO": {
+   "unit": "x3",
+   "value": 0.28659956792350566,
+   "recorded": "practice_case_comparison"
+  },
+  "M2_RATIO_SRV_HI": {
+   "unit": "x3",
+   "value": 0.3316307377519587,
+   "recorded": "practice_case_comparison"
+  },
+  "M2_RATIO_LLM": {
+   "unit": "x3",
+   "value": 1.0000610615806103,
+   "recorded": "practice_case_comparison"
+  },
+  "M2_EP_CUT": {
+   "unit": "pct",
+   "value": 30.083599208432616,
+   "recorded": "practice_case_comparison"
+  },
+  "M2_EP_CUT_LO": {
+   "unit": "pct",
+   "value": 19.92005733560843,
+   "recorded": "practice_case_comparison"
+  },
+  "M2_EP_CUT_HI": {
+   "unit": "pct",
+   "value": 38.51994198782806,
+   "recorded": "practice_case_comparison"
+  },
+  "M2_SRV_CUT": {
+   "unit": "pct",
+   "formula": "100 - 100 * M2_RATIO_SRV"
+  },
+  "M2_SRV_CUT_LO": {
+   "unit": "pct",
+   "formula": "100 - 100 * M2_RATIO_SRV_HI"
+  },
+  "M2_SRV_CUT_HI": {
+   "unit": "pct",
+   "formula": "100 - 100 * M2_RATIO_SRV_LO"
+  },
+  "M2_JUDGE_DRA_B": {
+   "unit": "pct",
+   "value": 100.0,
+   "recorded": "practice_case_judge"
+  },
+  "M2_JUDGE_DRA_O": {
+   "unit": "pct",
+   "value": 100.0,
+   "recorded": "practice_case_judge"
+  }
+ },
+ "figures": {
+  "episodes": {
+   "file": "results/report/figure_episodes.json",
+   "md5": "74c0b12b576d61468f494bfca96903eb"
+  },
+  "cycles": {
+   "file": "results/report/figure_cycles.json",
+   "md5": "298e1f1a898e7ae9bd35eabfcb374231"
+  }
+ }
+}

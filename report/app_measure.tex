@@ -1,0 +1,243 @@
+\section{Measurement Method}
+\label{app:measure}
+Besides the paired runs, further runs isolate each \method{} MCP change and test the options that the optimized version leaves out.
+
+\subsection{Stage Profile}
+\label{app:profile}
+The stage profile splits the wall-clock time $T$ of each episode at the time stamps of its run records. The driver measures $T$ around the whole attempt. The record of the episode stamps the handover of the task to the agent and the end of the agent's part, which split $T$ into the creation of the episode, the part of the agent, and the end. The model requests, the tool calls, and the server starts inside the part of the agent split it further,
+\begin{equation}
+\begin{aligned}
+T&=T_{\mathrm{cre}}+T_{\mathrm{agt}}+T_{\mathrm{end}},\\
+T_{\mathrm{agt}}&=T_{\mathrm{llm}}+T_{\mathrm{srv}}+T_{\mathrm{env}}+T_{\mathrm{start}}+T_{\mathrm{rem}}.
+\end{aligned}
+\label{eq:app-profile}
+\end{equation}
+The model time $T_{\mathrm{llm}}$ is the length of the union of the spans of the model requests, so overlapping requests count once. The \method{} MCP time $T_{\mathrm{srv}}$ and the time of the environment tools $T_{\mathrm{env}}$ sum the durations of the tool calls as the client measures them, from the request to the reply, so $T_{\mathrm{srv}}$ contains the MCP transport. The start time $T_{\mathrm{start}}$ sums the starts of the tool servers, each from its launch to its ready signal. The remainder $T_{\mathrm{rem}}$ is what Equation~\eqref{eq:app-profile} leaves and not a measured interval. The split holds only if the measured intervals do not overlap, so the profile checks three conditions on every episode. No counted call and no server start overlaps a model request, the remainder is not negative, and every server starts once and before its first counted call. Every episode of both versions on the test cases passes the three checks. The stage $T_{\mathrm{other}}$ of Equation~\eqref{eq:stages} gathers the rest,
+\begin{equation}
+\begin{aligned}
+T_{\mathrm{other}}&=T-T_{\mathrm{srv}}-T_{\mathrm{llm}}-T_{\mathrm{start}}\\
+&=T_{\mathrm{env}}+T_{\mathrm{cre}}+T_{\mathrm{end}}+T_{\mathrm{rem}}.
+\end{aligned}
+\label{eq:app-other}
+\end{equation}
+The other tool servers take little of this stage. Of its \valPairOtherBefore~s in a baseline episode, the \valPairOtherCallsBefore{} calls outside the \method{} MCP take \valPairToolsAobBefore~s on the servers of AssetOpsBench and \valPairToolsTaskBefore~s on the task server.
+
+The generation speed of an episode divides its output tokens by the summed durations of its model requests, and the generation speed of a version is the mean of this ratio over its episodes, \valPairOutTpsBefore{} tokens per second in the baseline version and \valPairOutTpsAfter{} in the optimized version. The duration of a \method{} MCP call is the client-side duration of its record, the interval that $T_{\mathrm{srv}}$ sums. On the \valPairDiagPaired{} calls that both versions make at the same steps of the test cases, a call to the \method{} MCP takes \valPairDiagCallBefore~s in the baseline version and \valPairDiagCallAfter~s in the optimized version. Table~\ref{tab:app-case-calls} lists every \method{} MCP call of test case \valDemoCase, the case of Fig.~\ref{fig:timeline}, and each of them is shorter in the optimized version.
+
+\begin{table}[t]
+\caption{Duration of Every Call to the \method{} MCP in One Test Case}
+\label{tab:app-case-calls}
+\centering
+\footnotesize
+\begin{tabular}{@{}rL{0.3\columnwidth}rr@{}}
+\toprule
+Step & Call & Baseline (s) & Optimized (s) \\
+\midrule
+6 & ranking & \valDemoStepSixB & \valDemoStepSixO \\
+10 & ranking & \valDemoStepTenB & \valDemoStepTenO \\
+14 & ranking & \valDemoStepFourteenB & \valDemoStepFourteenO \\
+16 & estimate & \valDemoStepSixteenB & \valDemoStepSixteenO \\
+20 & ranking & \valDemoStepTwentyB & \valDemoStepTwentyO \\
+21 & estimate & \valDemoStepTwoOneB & \valDemoStepTwoOneO \\
+23 & ranking & \valDemoStepTwoThreeB & \valDemoStepTwoThreeO \\
+24 & estimate & \valDemoStepTwoFourB & \valDemoStepTwoFourO \\
+26 & ranking & \valDemoStepTwoSixB & \valDemoStepTwoSixO \\
+27 & estimate & \valDemoStepTwoSevenB & \valDemoStepTwoSevenO \\
+29 & ranking & \valDemoStepTwoNineB & \valDemoStepTwoNineO \\
+\bottomrule
+\addlinespace
+\multicolumn{4}{@{}L{0.9\columnwidth}@{}}{Test case \valDemoCase, whose \valDemoSteps{} tool calls and their returns are the same in both versions. The table lists its \valDemoDiagCalls{} calls to the \method{} MCP by their step in the episode. A ranking orders the combinations, and an estimate predicts the outcome of one repair (Appendix~\ref{app:server}).}
+\end{tabular}
+\end{table}
+
+\subsection{Profiling Tools}
+\label{app:tools}
+Other tools record what the stage profile does not resolve. During the diagnosis of the bottleneck, cProfile~\cite{python2026profilers} profiled the \method{} MCP alone, on a replay through the MCP of one episode recorded during development, in the configuration with the real-time clock and without deterioration. Google Cloud Monitoring records the CPU utilization of the machine every minute. The log of the serving engine reports the decode rate and the context length at regular intervals, which the roofline of Appendix~\ref{app:roofline} reads. A script of the repository writes the timeline of an episode as a Perfetto trace~\cite{perfetto2026docs}. The command \texttt{tracking-export} sends a finished run to Weights \& Biases~\cite{wandb2026software} and marks its role in a comparison, baseline or optimized. A tracked run holds the configuration, the stage profile and the generation speed of every episode, and the samples of the GPU when the job wrote them.
+
+\subsection{GPU and CPU Use}
+\label{app:gpu}
+The serving job logs every sample of \texttt{nvidia-smi} as one row with a timestamp and, among other fields, \texttt{utilization.gpu}, \texttt{memory.used}, and \texttt{power.draw}. The GPU busy share of an episode is the mean of \texttt{utilization.gpu} over the rows whose timestamp lies between the start and the end of the episode. The tool defines this field as the percent of its own sample period during which a kernel executed on the GPU, and its documentation gives this period as one sixth of a second to one second~\cite{nvidia2026smi}. Therefore, the busy share is a mean of short samples taken at the interval of the sampler and not an integral over the episode. Over all rows of the test cases, which weights each episode by its length, the GPU is busy for \valGpuBusyTwBefore\% of the baseline time and \valGpuBusyTwAfter\% of the optimized time. Of the \valPairGpuSrvSamplesBefore{} samples that fall inside a call to the \method{} MCP in the baseline run, \valPairGpuSrvZeroBefore{} read zero, so the GPU idles while the \method{} MCP computes. The peak GPU memory of a run is the largest \texttt{memory.used} of its sampler, \valPairGpuMemGbBefore~GiB in the baseline run and \valPairGpuMemGbAfter~GiB in the optimized run, of \valGpuCardGb~GiB on the card. The CPU utilization that Google Cloud Monitoring records corresponds to \valCpuBusyBefore{} busy virtual CPUs of \valVmVcpus{} on average over the baseline run and \valCpuBusyAfter{} over the optimized run, so most virtual CPUs stay idle in both versions.
+
+\subsection{Energy and Throughput}
+\label{app:energy}
+GPU energy and finished episodes per GPU hour express the shorter episode as a cost of the GPU. The energy of episode $i$ sums the power draws $P_k$ of the sampler rows $\mathcal{R}_i$ whose timestamps lie between the start and the end of the episode, each weighted by the median gap $\Delta_{\mathrm{smp}}$ between consecutive rows, the period of \valAppSamplerS~s at which the job runs the sampler. The throughput counts the episodes per GPU hour,
+\begin{equation}
+E^{\mathrm{gpu}}_i=\Delta_{\mathrm{smp}}\sum_{k\in\mathcal{R}_i}P_k,\qquad G_{\mathrm{ep}}=\frac{3600\,n_{\mathrm{win}}}{T_{\mathrm{win}}},
+\label{eq:app-energy}
+\end{equation}
+where $T_{\mathrm{win}}$ is the total length in seconds of the windows in which exactly one model run of the job is in flight, and $n_{\mathrm{win}}$ is the number of episodes that end inside them. Every job holds one GPU, and the windows leave out the warm-up of the job (Appendix~\ref{app:settings}). The mean energy falls by \valPairGpuKjCut\%, less than the \valHeadEpCut\% of the mean episode because the mean power rises from \valPairGpuMeanWBefore~W to \valPairGpuMeanWAfter~W while the GPU works for a larger share of the episode. The ratio of the mean energies is the ratio of the mean powers times the ratio of the mean episode times,
+\[
+\frac{\bar E^{\mathrm{opt}}}{\bar E^{\mathrm{base}}}=\frac{\bar P^{\,\mathrm{opt}}}{\bar P^{\,\mathrm{base}}}\cdot\frac{\bar T^{\mathrm{opt}}}{\bar T^{\mathrm{base}}},
+\]
+where $\bar E$ is the mean energy and $\bar P=\bar E/\bar T$ the mean power of a version. Both runs end the same \pendHeadEpN{} episodes inside their windows, so the ratio of their throughputs is $T^{\mathrm{base}}_{\mathrm{win}}/T^{\mathrm{opt}}_{\mathrm{win}}$, with windows of \valPairJobWindowBefore~s and \valPairJobWindowAfter~s. The windows also hold the start of each run and the gaps between its episodes, so the gain in throughput lies below the speedup of the mean episode. Holding the GPU for a mean baseline episode costs \valPairEpUsdBefore~USD at the spot price of the machine~\cite{google2026spot} plus our estimate for its disk and network.
+
+\subsection{Reduction and Speedup}
+\label{app:reduction}
+A reduction gives the share of the baseline time that the optimized version saves, and a speedup gives the ratio of the two times. For one stage, let $\bar T^{\mathrm{base}}$ and $\bar T^{\mathrm{opt}}$ be the mean times of the two versions over the same cases. The reduction in percent is
+\begin{equation}
+\rho=100\,\Bigl(1-\frac{\bar T^{\mathrm{opt}}}{\bar T^{\mathrm{base}}}\Bigr),
+\label{eq:app-reduction}
+\end{equation}
+and the speedup is $\bar T^{\mathrm{base}}/\bar T^{\mathrm{opt}}=(1-\rho/100)^{-1}$. Both are ratios of means over the cases and not means of ratios per case, so a long episode weighs more than a short one.
+
+\subsection{Preliminary Experiment}
+\label{app:prelim}
+A preliminary experiment locates the cost of the \method{} MCP by configuration. It is an earlier run of the baseline version on the same cases, on another machine, serving image, and GPU driver. In this run, the \method{} MCP is the largest stage of the mean episode (Fig.~\ref{fig:baseline}a), and the model and the \method{} MCP alternate within an episode (Fig.~\ref{fig:baseline}b). The \method{} MCP time per episode is \valPOneB, \valPTwoB, \valPThreeB, \valPFourB, and \valPFiveB~s on the five configurations without deterioration and \valPSixB~s with it (Fig.~\ref{fig:bottleneck}a). With deterioration, the cost of a call also grows with its position in the episode (Fig.~\ref{fig:bottleneck}b). Therefore, the cost of the \method{} MCP is specific to the layer in which the state of the asset changes at random.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=\columnwidth/\valEpB, y=1cm, font=\footnotesize]
+  \pgfmathsetmacro{\xa}{\valStartB}
+  \pgfmathsetmacro{\xb}{\xa+\valLlmB}
+  \pgfmathsetmacro{\xc}{\valEpB-\valSrvB}
+  \fill[startc] (0,0) rectangle (\xa,0.8);
+  \fill[llm] (\xa,0) rectangle (\xb,0.8);
+  \fill[otherc] (\xb,0) rectangle (\xc,0.8);
+  \fill[srv] (\xc,0) rectangle (\valEpB,0.8);
+  \node[white, align=center] at (0.5*\xa+0.5*\xb,0.4) {language model (GPU)\\\valLlmB~s, \valLlmShareB\%};
+  \node[white, align=center] at (0.5*\xc+0.5*\valEpB,0.4) {\method{} MCP (CPU)\\\valSrvB~s, \valShareB\%};
+  \node[anchor=north west, inner sep=1pt] at (0,-0.06) {(a) mean of \valNEp{} episodes, \valEpB~s};
+  \node[anchor=north east, inner sep=1pt] (kstart) at (\valEpB,-0.06) {server starts \valStartB~s};
+  \node[anchor=east, fill=startc, minimum size=5pt, inner sep=0pt] at ([xshift=-2pt]kstart.west) {};
+  \node[anchor=north east, inner sep=1pt] (kother) at (\valEpB,-0.46) {agent steps and other tools \valOtherB~s};
+  \node[anchor=east, fill=otherc, minimum size=5pt, inner sep=0pt] at ([xshift=-2pt]kother.west) {};
+\end{tikzpicture}\\[4pt]
+\begin{tikzpicture}
+\begin{axis}[scale only axis, width=0.74\columnwidth, height=1.35cm,
+  xmin=0, xmax=\valTlT, ymin=-0.75, ymax=1.75, y dir=reverse,
+  ytick={0,1}, yticklabels={model (GPU), {\method{} MCP (CPU)}}, yticklabel style={align=right, text width=1.95cm},
+  xlabel={(b) one episode, seconds since its start},
+  axis x line*=bottom, axis y line*=left, y axis line style={draw=none}, ytick style={draw=none},
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  unbounded coords=jump]
+\addplot[srv, line width=6pt] table[x=t,y=lane]{data/timeline_server.dat};
+\addplot[llm, line width=6pt] table[x=t,y=lane]{data/timeline_model.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Stage profile of the preliminary experiment. (a) Mean wall-clock time of an episode by stage. (b) Model requests and \method{} MCP calls of one baseline episode of \valTlT~s. The two alternate, and each waits while the other works.}
+\label{fig:baseline}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[name=layers, scale only axis, width=0.36\columnwidth, height=2.8cm,
+  xmin=0, xmax=470, ymin=-0.6, ymax=5.6, y dir=reverse,
+  ytick={0,1,2,3,4,5},
+  yticklabels={base, + prices, + thinking time, + action durations, + repair rules, + deterioration},
+  xtick={0,200,400}, xlabel={(a) seconds per episode},
+  axis x line*=bottom, axis y line*=left, y axis line style={draw=none}, ytick style={draw=none},
+  xmajorgrids, grid style={black!10},
+  tick label style={font=\footnotesize}, label style={font=\footnotesize}, clip=false]
+\addplot[xbar, bar width=6pt, fill=srv, draw=none,
+  error bars/.cd, x dir=both, x explicit, error bar style={line width=0.6pt, black}] table[x=mean,y=layer,x error=sd]{data/layers_bars.dat};
+\node[anchor=west, font=\scriptsize] at (axis cs:70,0) {\valPOneB~s};
+\node[anchor=west, font=\scriptsize] at (axis cs:70,1) {\valPTwoB~s};
+\node[anchor=west, font=\scriptsize] at (axis cs:70,2) {\valPThreeB~s};
+\node[anchor=west, font=\scriptsize] at (axis cs:70,3) {\valPFourB~s};
+\node[anchor=west, font=\scriptsize] at (axis cs:70,4) {\valPFiveB~s};
+\node[anchor=west, font=\scriptsize] at (axis cs:345,5) {\valPSixB~s};
+\end{axis}
+\begin{axis}[at={(layers.south east)}, anchor=south west, xshift=0.09\columnwidth, scale only axis, width=0.2\columnwidth, height=2.8cm,
+  xmin=-0.6, xmax=1.6, ymin=0, ymax=46,
+  xtick={0,1}, xticklabels={first, last}, xtick style={draw=none}, ytick={0,20,40},
+  xlabel={(b) seconds per call},
+  axis x line*=bottom, axis y line*=left,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  every node near coord/.append style={font=\scriptsize, text=black}, clip=false]
+\addplot[ybar, bar width=14pt, fill=srv, draw=none,
+  error bars/.cd, y dir=both, y explicit, error bar style={line width=0.6pt, black}] table[x=call,y=mean,y error=sd]{data/calls_bars.dat};
+\addplot[draw=none, mark=none, nodes near coords={\valCallOneB~s}, skip coords between index={1}{2}]
+  table[x=call, y expr=\thisrow{mean}+\thisrow{sd}]{data/calls_bars.dat};
+\addplot[draw=none, mark=none, nodes near coords={\valCallnB~s}, skip coords between index={0}{1}]
+  table[x=call, y expr=\thisrow{mean}+\thisrow{sd}]{data/calls_bars.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{\method{} MCP time by configuration in the preliminary experiment. (a) \method{} MCP seconds per baseline episode on the six configurations. (b) Seconds of the first and the last \method{} MCP call of an episode with deterioration. A bar is the mean over \valNEp{} episodes, and its error bar is one standard deviation.}
+\label{fig:bottleneck}
+\end{figure}
+
+\subsection{Agent Comparison}
+\label{app:compare}
+The agent comparison counts the model requests that each agent design sends per tool call. The \method{} agent sends \valOursReqMin{} to \valOursReqMax{} requests per call, whereas the two agents released with AssetOpsBench~\cite{patel2026assetopsbench,ibm2026assetopsbenchcode} send \valIbmReqMin{} to \valIbmReqMax{}. The comparison plays \valNCmp{} episodes from practice cases in each cell of Table~\ref{tab:compare} with the same model on one NVIDIA A100 80~GB. The cells cover the three agents without and with the \method{} MCP, on the base configuration and with prices and the real-time clock. The table divides the model requests and the input tokens of a cell by its tool calls, the calls to the \method{} MCP included, so an agent that plans several steps per reply sends fewer than one request per call.
+
+\begin{table}[t]
+\caption{Model Requests and Input Tokens per Tool Call (\valNCmp{} Practice-Case Episodes per Cell)}
+\label{tab:compare}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Model requests} & \multicolumn{2}{c}{Tokens (thousands)} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Agent & MCP & base & real time & base & real time \\
+\midrule
+Plan-Execute & without & \valReqBasePlanExecuteWithout & \valReqRealTimePlanExecuteWithout & \valTokBasePlanExecuteWithout & \valTokRealTimePlanExecuteWithout \\
+ & with & \valReqBasePlanExecuteWith & \valReqRealTimePlanExecuteWith & \valTokBasePlanExecuteWith & \valTokRealTimePlanExecuteWith \\
+\addlinespace
+Agent-As-Tool & without & \valReqBaseAgentAsToolWithout & \valReqRealTimeAgentAsToolWithout & \valTokBaseAgentAsToolWithout & \valTokRealTimeAgentAsToolWithout \\
+ & with & \valReqBaseAgentAsToolWith & \valReqRealTimeAgentAsToolWith & \valTokBaseAgentAsToolWith & \valTokRealTimeAgentAsToolWith \\
+\addlinespace
+\method{} & without & \valReqBaseCausalWithout & \valReqRealTimeCausalWithout & \valTokBaseCausalWithout & \valTokRealTimeCausalWithout \\
+ & with & \valReqBaseCausalWith & \valReqRealTimeCausalWith & \valTokBaseCausalWith & \valTokRealTimeCausalWith \\
+\bottomrule
+\addlinespace
+\multicolumn{6}{@{}L{0.82\columnwidth}@{}}{Base is the base configuration. Real time adds prices and the real-time clock. The second column states whether the agent has the \method{} MCP.}
+\end{tabular}
+\end{table}
+
+\subsection{Settings of the Paired Runs}
+\label{app:settings}
+A paired comparison attributes a difference in time to the \method{} MCP only if every other setting is equal. In the session of the test cases, the optimized version plays first, and each version runs under its own launch of the serving engine. Beyond the weights, the precision, and the decoding settings of Section~\ref{sec:baseline}, the run records of the two versions agree in the container image and the launch arguments of the engine, the chat template, and the context length of 131,072 tokens. They also agree in the GPU and its driver, the Python environment with its lock file, the version of the MCP package, the settings of the environment, and the seeds of the cases. Both versions run on NVIDIA driver 580.196.07 (CUDA 13.0), SGLang 0.5.19, Python 3.12.13, and the MCP Python SDK 1.26.0. Before the runs, the fitted tables of the two versions, which hold the sensor models and the two separability labels of Appendix~\ref{app:ver-decl}, were compared field by field. They agree in every field except the digest of the code of the \method{} MCP that built them, and the tables on the machine have the checksums of the compared tables. %
+
+No episode reuses the work of an earlier one. Before every episode, the driver flushes the prefix cache of the serving engine and waits until the engine confirms the flush. Each serving job warms up for \valOpeningMinutesMin{} to \valOpeningMinutesMax{} minutes before its first episode. In this time, the engine answers \valWarmEngineRequests{} request of its own and the harness sends \valOpeningModelRequests{} warm-up requests to the model. A check of the environment also plays \valOpeningScriptedEpisodes{} scripted episodes without the model. Each episode is timed once, and no other episode with the model precedes the timed episodes of a job. The first model request of a job still takes \valWarmFirstExtraMin~s to \valWarmFirstExtraMax~s longer than the median first request of its later episodes, over every run on the test cases and the practice cases (Appendix~\ref{app:practice}).
+
+The paired runs use no patched file of AssetOpsBench. The project patches two of its source files. The executor of the Plan-Execute agent starts the server launcher of an episode in an isolated Python process and writes its errors to the log of that episode. The static JSON scorer accepts an answer with the right mode and at least one required term. The timed episodes use neither file, since the \method{} agent plays them and the verifier of Appendix~\ref{app:ver-pass} and the judge of Section~\ref{sec:validation} score them.
+
+\subsection{Scripted Episodes}
+\label{app:scripted}
+Scripted episodes isolate the first two changes, kept filters and the single copy, on the \method{} MCP alone. A harness sends a fixed sequence of calls to the \method{} MCP without a model, times every call, and counts in a separate pass the bytes that the filter copies. It runs on a shared cluster node with an Intel Xeon Platinum 8460Y+ processor and two CPUs for the job. Both sides use one development version of the code, without and with the two changes, so these changes are the only difference between them. After one warm-up pass of each version, the harness times each version twice in a balanced order, the \method{} MCP without the two changes first and last and the \method{} MCP with them in between. A \method{} MCP time is the mean of its two runs.
+
+On \valNScripted{} episodes with deterioration, each with four calls to the \method{} MCP, the total \method{} MCP time falls from \valSrvTwelveB~s to \valSrvTwelveO~s, \valSrvTwelveCut\% less and a speedup of \valSrvTwelveXTwo$\times$. The \method{} MCP time of a single episode falls by \valEpxMinCut\% to \valEpxMaxCut\% (Fig.~\ref{fig:episodes}). The data that the filter copies fall from \valGbB~GB to \valGbO~GB, \valGbCut\% less. The second run of each version is \valSrvTwelveRunTwoCutO\% to \valSrvTwelveRunTwoCutB\% shorter than its first, and the two pairs of runs give reductions of \valSrvTwelveCutRunOne\% and \valSrvTwelveCutRunTwo\%. On \valNNowear{} episodes without deterioration, which replay the calls that the agent made in recorded episodes, the total falls from \valNwB~s to \valNwO~s, \valNwCut\% less and a speedup of \valNwXTwo$\times$ because less work repeats, so a setting without deterioration and with little memory could keep the baseline \method{} MCP.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=3.8cm,
+  xmin=0.2, xmax=14.8, ymin=0, enlarge y limits={upper, value=0.3},
+  xtick={6.5,14}, xticklabels={{the \valNScripted{} episodes, longest first}, mean}, xtick style={draw=none},
+  xticklabel style={text height=1.5ex, text depth=0.3ex},
+  ytick={0,10,20,30}, ylabel={seconds},
+  axis x line*=bottom, axis y line*=left,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  legend style={draw=none, fill=none, font=\footnotesize, at={(0.36,1)}, anchor=north west}, legend columns=2, legend cell align=left,
+  legend image code/.code={\fill[#1] (0pt,-2.5pt) rectangle (5pt,2.5pt);}, /tikz/every even column/.append style={column sep=6pt},
+  bar width=0.37, bar shift=0pt, error bars/y dir=both, error bars/y explicit, error bars/error bar style={line width=0.6pt, black}]
+\addplot[ybar, fill=base, draw=none] table[x expr=\thisrow{rank}-0.2, y=baseline]{data/pairs.dat};
+\addlegendentry{baseline}
+\addplot[ybar, fill=opt, draw=none] table[x expr=\thisrow{rank}+0.2, y=optimized]{data/pairs.dat};
+\addlegendentry{first two changes}
+\addplot[ybar, fill=base, draw=none, forget plot] table[x expr=14-0.2, y=baseline, y error=baseline_sd]{data/pairs_bars.dat};
+\addplot[ybar, fill=opt, draw=none, forget plot] table[x expr=14+0.2, y=optimized, y error=optimized_sd]{data/pairs_bars.dat};
+\addplot[draw=none, mark=none, forget plot, nodes near coords={\pgfplotspointmeta\%}, point meta=explicit symbolic,
+  every node near coord/.append style={font=\scriptsize, text=black}] table[x=rank,y=baseline,meta=cut]{data/pairs.dat};
+\addplot[draw=none, mark=none, forget plot, nodes near coords={\valSrvTwelveCut\%},
+  every node near coord/.append style={font=\scriptsize, text=black}] table[x expr=14, y expr=\thisrow{baseline}+\thisrow{baseline_sd}]{data/pairs_bars.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{\method{} MCP seconds of the \valNScripted{} scripted episodes with deterioration without and with the first two changes, the percent by which they fall, and their means with one standard deviation.}
+\label{fig:episodes}
+\end{figure}
+
+\subsection{Practice Cases}
+\label{app:practice}
+The practice cases (Appendix~\ref{app:task-cases}) repeat the comparison on a second set of cases and isolate the third change. In an earlier session on a machine of the same type, each version plays \valMTwoNEp{} practice cases in a run of its own, the practice-case run of that version, one episode at a time and with the code, model weights, and serving settings of the test cases. The mean episode falls from \valMTwoEpB~s to \valMTwoEpO~s, \valMTwoEpCut\% less (\valMTwoEpCutLo\% to \valMTwoEpCutHi\%). The \method{} MCP time per episode falls from \valMTwoSrvB~s to \valMTwoSrvO~s, \valMTwoSrvCut\% less (\valMTwoSrvCutLo\% to \valMTwoSrvCutHi\%). On every practice case, the two episodes make the same tool calls and receive the same outputs. In each version, the diagnosis names the faulty components on \valMTwoFaultsetRightB{} of the \valMTwoNEp{} cases and equals the hidden combination on \valMTwoDiagRightB{} of them. The judge of Section~\ref{sec:validation} scores data retrieval accuracy at \valMTwoJudgeDraB\% for the baseline and \valMTwoJudgeDraO\% for the optimized version, with \valMTwoJudgeCut{} of the \valMTwoNEp{} judge prompts of each run truncated to its context window.
+
+In the session of the test cases, the optimized version also plays \valAblModelOnceN{} practice cases once with and once without the third change, the sensor model built once (Appendix~\ref{app:model-once}). All \valAblModelOnceSame{} cases pass the trajectory check of Appendix~\ref{app:trajectory}, so the two runs play the same episodes. The change, with the removal of the padding, cuts the \method{} MCP time by \valAblModelOnceCut\% (\valAblModelOnceCutLo\% to \valAblModelOnceCutHi\%), a speedup of \valAblModelOnceXTwo$\times$.
+
+\subsection{Speculative Decoding}
+\label{app:spec}
+Speculative decoding could shorten the model stage, the largest stage of an optimized episode, but only if it leaves the replies unchanged, since a different reply changes the episode that follows. A replay tests this condition. It sends \valSpecN{} requests of the agent, recorded during development, to the serving engine on one A100, once with its usual settings and once with n-gram speculative decoding~\cite{leviathan2023fast,liu2026speculative}. The drafts raise the generation speed from \valPlainTps{} to \valSpecTps{} tokens per second. However, \valSpecDiff{} of the \valSpecN{} replies differ from those of the plain server, and \pendSpecPlainDiff{} replies of the plain server already differ from the recorded ones. The cause of these differences is open, so the paired runs decode without speculative decoding.
+
+\input{app_perf}

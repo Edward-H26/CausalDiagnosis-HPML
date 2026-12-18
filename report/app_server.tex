@@ -1,0 +1,189 @@
+%
+%
+\section{The \method{} MCP}
+\label{app:server}
+A call of the \method{} MCP replays the released evidence through the discrete Bayesian filter of Section~\ref{sec:server} and derives its ranking, its advice, and its check of a repair from the resulting belief. In the state $x=(h,e,m)$ of the filter, the label $e$ is the number of recorded cycles that the filter had observed when the state entered its current recorded block, so it identifies the observations that share one block. The memory $m$ holds the emergency holds and the draw of a scheduled degradation. The filter carries the weight $b^{(i)}_t(x)$ of every state under each fit $i=1,\dots,R$ of the sensor model. Fit $1$ is the main fit, which gives the ranking. Fits $2$ to $R$ carry resampled mean tables, which give the stability of the ranking (Appendix~\ref{app:server-stab}). States with equal $(h,e,m)$ are merged and their weights add, which keeps the number of states near the number of states that the rules can reach.
+
+\subsection{Sensor Model}
+\label{app:server-sensor}
+The update step needs the density of a reading under every state, which the sensor model gives as a mean and two covariances for each combination. Least squares over the recorded cycles estimates the coefficients of Equation~\eqref{eq:effect}, in which $\beta_{kj}$ is zero at the healthy level and $\gamma_{kjj'}$ is zero unless both components lie below their healthy levels. A forward selection adds a pair of components to $\mathcal{E}$ only when the pair raises the cross-validated likelihood of the recorded blocks that the fit does not hold. Each recorded block comes from one run of the rig under one setting, so its cycles share an offset from the model mean. Therefore, an observation of combination $h$ adds to the mean a random intercept $U$ of its block and a deviation $w$ of its cycle,
+\begin{equation}
+y=\mu(h)+U+w,
+\label{eq:app-obs}
+\end{equation}
+where the intercept $U$ and the deviations $w$ of the cycles of the block are Gaussian vectors of mean zero, independent of one another, with the covariances $\Sigma^{(h)}_{\mathrm{block}}$ and $\Sigma^{(h)}_w$ of the fit that scores $h$.
+
+The fit that scores a combination leaves out the recorded block of that combination, so its prediction rests on the other combinations. Beside the block of the initial combination, which every fit leaves out for the reason given in Appendix~\ref{app:env-base}, the fits that weigh a reading in the belief leave out the blocks of the released readings. A repair or a drop moves the rig to a combination whose block the fits of the other combinations have read, so these fits would score the new readings higher under a rival one level away than under the truth. A test of the repository remakes every answer of an episode from the evidence that its call read and finds that every fit of the belief leaves out the blocks whose readings that evidence holds. The predicted readings and the check of a repair (Appendices~\ref{app:server-intervals} and~\ref{app:server-check}) use instead the fits that the episode holds before its first reading, which stay fixed for the whole episode, so no predicted value moves when a new block is served.
+
+In the fit that scores $h$, the misfits of the block means against fits without their block give $\Sigma^{(h)}_{\mathrm{block}}$, and the variation inside the blocks gives $\Sigma^{(h)}_w$. The spread of the readings can change with the level of one component, which a covariance pooled over all blocks misses, whereas the few blocks at one level give a noisy sample covariance. Therefore, each of the two covariances is the mixture
+\begin{equation}
+\Sigma^{(h)}=(1-w_\Sigma)\,\hat\Sigma^{(h)}_{\mathrm{level}}+w_\Sigma\,\hat\Sigma^{(h)}_{\mathrm{all}}
+\label{eq:app-cov}
+\end{equation}
+of the sample covariance over the blocks that share the level of one component with $h$ and the covariance over all blocks of the fit. The update step inverts these covariances, so the covariance over all blocks is shrunk toward its diagonal by linear shrinkage~\cite{ledoit2004wellconditioned}, with the estimated weight for a diagonal target~\cite{schafer2005shrinkage}, which keeps it well conditioned. Held-out recordings choose the component and the weight $w_\Sigma$ before any episode, and the pooled covariance stays unless a one-sided test at the declared error level $\alpha$ finds the mixture better on held-out initial combinations. The held-out recordings also choose how the variation inside the blocks is estimated, from single cycles, from their variances alone, or from means over windows of consecutive cycles scaled by the width of the window. A drift inside a block makes the covariance of single cycles misstate how far the mean of several cycles moves, whereas the window means capture this drift. On the rig, the fit of every initial combination selects every pair among the cooler, the pump, and the accumulator, groups the covariances by the level of the cooler, and takes the window means.
+
+\subsection{Prior}
+\label{app:server-prior}
+The prior is the belief before the first prediction step. Given the released maintenance history $H$, Bayes' rule gives
+\begin{equation}
+b^{(i)}_0(h,0,m)=\frac{p_0(h)\,p_{\mathrm{sched}}(m\mid h)\,L_{\mathrm{hist}}(h)}{Z_0},
+\label{eq:app-prior}
+\end{equation}
+where $Z_0$ is the sum of the numerator over all pairs $(h,m)$, $L_{\mathrm{hist}}(h)$ is the probability of $H$ under $h$ by Equation~\eqref{eq:app-hist} and $p_{\mathrm{sched}}$ is the probability of the schedule draw under the public schedule rule. The numerator is the joint probability of $(h,m)$ and $H$ because $p_0(h)\,p_{\mathrm{sched}}(m\mid h)$ is the probability of $(h,m)$ before the history is read and the history depends on $h$ alone. Before the agent reads the history, $L_{\mathrm{hist}}$ equals one. Every state starts at the label $e=0$, and every fit starts from the same prior, since the prior reads no recording. The readings of the cycles before cycle zero then enter through the update step before the first prediction step.
+
+\subsection{Prediction Step}
+\label{app:server-predict}
+Between two readings, the hidden state moves by the public rules, so the prediction step carries the belief through every move before the next reading is weighed. The label and the memory belong to the state, so each rule reads only the state that the previous rule produces, and the kernel of a cycle is the product of the kernels of its rules in the order of Appendix~\ref{app:env-order},
+\begin{equation}
+K_t=K^{\mathrm{down}}_t\,K^{\mathrm{hold}}_t\,K^{\mathrm{sched}}_t\,K^{\mathrm{haz}}_t\,K^{\mathrm{close}}_t,
+\label{eq:app-kernel}
+\end{equation}
+whose factors apply the closes of repairs with a downtime, which end with the previous cycle, the expiry of emergency holds, the scheduled drops, the random drops of Equation~\eqref{eq:app-hazard}, and the closes of repairs without a downtime inside the cycle. For the same reason, the next state depends on the past through the present state alone. With $\mathcal{Y}_{t-1}$ the evidence that the filter has taken in before cycle $t$, the law of total probability then gives $\bar b_t(x)=\mathrm{Pr}(x\mid\mathcal{Y}_{t-1})=\sum_{x'}K_t(x',x)\,b_{t-1}(x')$, the prediction step of Equation~\eqref{eq:filter}. A state whose combination changes enters a new recorded block under a new label $e$.
+
+The filter applies the random drops one component at a time and merges equal states after each component, so the branches of one component never multiply the copies that a merge removes. A state $x$ in which component $j$ lies above its worst level branches into
+\begin{equation}
+\begin{aligned}
+K^{\mathrm{haz}}_j(x,x)&=1-q_j(h_j),\\
+K^{\mathrm{haz}}_j(x,x^{\mathrm{drop}}_j)&=q_j(h_j),
+\end{aligned}
+\label{eq:app-branch}
+\end{equation}
+where $x^{\mathrm{drop}}_j$ is $x$ with $h_j$ one level lower, the hold of $j$ ended, and a new label $e$. The product of these kernels over the components equals Equation~\eqref{eq:app-hazard} in any order because $q_j$ reads the level of component $j$ alone, which the branches of the other components leave unchanged.
+
+\subsection{Update Step}
+\label{app:server-update}
+The update step weighs a reading by its density given the earlier readings of its block, so correlated cycles do not count as independent evidence. The filter computes this density in closed form by carrying a Gaussian intercept for every state. An observation $y$ holds the features $I$ that the released readings give of one recorded cycle. The intercept of the current block has the mean $u^{(i)}_x$, which belongs to a state and a fit, and the covariance $P_{h,e}$, which belongs to a combination and a label. With the residual and its covariance
+\begin{equation}
+\begin{aligned}
+\varepsilon&=y-\bigl(\mu^{(i)}(h)_I+u^{(i)}_{x,I}\bigr),\\
+S&=(P_{h,e})_{II}+(\Sigma^{(h)}_w)_{II},
+\end{aligned}
+\label{eq:app-residual}
+\end{equation}
+the observation changes the weight and the intercept by
+\begin{equation}
+\begin{aligned}
+b^{(i)}(x)&\leftarrow b^{(i)}(x)\,\mathcal{N}(\varepsilon\mid 0,S),\\
+u^{(i)}_x&\leftarrow u^{(i)}_x+G\,\varepsilon,\qquad G=(P_{h,e})_{\cdot I}\,S^{-1},\\
+P_{h,e}&\leftarrow P_{h,e}-G\,(P_{h,e})_{I\cdot}.
+\end{aligned}
+\label{eq:app-update}
+\end{equation}
+Here $\mu^{(i)}(h)$ is the mean table of fit $i$ for combination $h$. The intercept starts at mean zero with the covariance $\Sigma^{(h)}_{\mathrm{block}}$ and restarts there when the combination of a state changes. The weights of each fit are normalized when the \method{} MCP reads the belief.
+
+The three lines follow from Bayes' rule and Equation~\eqref{eq:app-obs}. Bayes' rule gives $b_t(x)=\mathrm{Pr}(x\mid\mathcal{Y}_{t-1},y)\propto p(y\mid x,\mathcal{Y}_{t-1})\,\bar b_t(x)$, so the weight of a state is multiplied by the density of $y$ given the state and the earlier evidence. Given $\mathcal{Y}_{t-1}$, the intercept $U$ of the current block is Gaussian with mean $u$ and covariance $P$, where the indices of the fit, the state, and the label are left out. This holds at the start of a block with $u=0$ and $P=\Sigma_{\mathrm{block}}$, and the lines below carry it from one observation to the next. Given $U$, the observation $y$ does not depend on $\mathcal{Y}_{t-1}$. It is Gaussian with mean $\mu(h)_I+U_I$ and covariance $(\Sigma_w)_{II}$. With $U$ integrated out, $y$ has mean $\mu(h)_I+u_I$ and covariance $S=P_{II}+(\Sigma_w)_{II}$, so its density is $\mathcal{N}(\varepsilon\mid 0,S)$, the factor of the weight. The covariance of $U$ and $y$ is $P_{\cdot I}$, and $G=P_{\cdot I}S^{-1}$ gives
+\[
+\begin{aligned}
+\mathrm{Cov}(U-Gy,\,y)&=P_{\cdot I}-G\,S=0,\\
+\mathrm{Cov}(U\mid y)&=\mathrm{Cov}(U-Gy,\,U)=P-G\,P_{I\cdot},\\
+\mathbb{E}[U\mid y]&=u+G\,\bigl(y-\mu(h)_I-u_I\bigr)=u+G\,\varepsilon.
+\end{aligned}
+\]
+Since $U$ and $y$ are jointly Gaussian, the first line makes $U-Gy$ independent of $y$, so its mean and its covariance do not change when $y$ is observed. This gives the last two lines of Equation~\eqref{eq:app-update}, the measurement update of a Kalman filter~\cite{sarkka2013bayesian} for an intercept that is constant within a block. The weight takes $\varepsilon$ and $S$ from before the update of $u$ and $P$, so by the chain rule the factors of the observations of one block multiply to their joint density. States with equal $(h,e,m)$ hold equal intercept means, which depend on $h$, $e$, and the observations alone, so merging them changes no belief. A test of the repository finds that blocks with a shared offset are fitted better with the offset integrated out than without it.
+
+\subsection{Ranking}
+\label{app:server-rank}
+A ranking reads the belief over combinations from the main fit alone. A work order acts on one component, so the ranking also gives the fault probability of every component,
+\begin{equation}
+\mathrm{Pr}_t(j\ \text{faulty})=\sum_{h:\,h_j\neq h_{0j}}b_t(h),
+\label{eq:app-rank}
+\end{equation}
+the belief summed over the combinations in which component $j$ lies below its healthy level $h_{0j}$. The \method{} MCP orders the combinations by decreasing $b_t(h)$, with ties in the order of the level grid. A ranking call returns the first $k$ combinations of positive probability, \valAppTopK{} unless the caller names another number. For the remaining combinations, it returns their number and their total probability, which show how much belief the short ranking leaves out.
+
+\subsection{Stability of the Ranking}
+\label{app:server-stab}
+The resampled fits show how much the ranking depends on the recorded blocks that the sensor model holds. A resample draws the recorded blocks of the fits with replacement. It predicts the mean of every combination from the drawn blocks other than the copies of the block that the fit scoring that combination leaves out. A resample whose drawn blocks do not identify the model without any one of them is drawn again, which ends with probability one, since the draw that takes every block once has positive probability and the \method{} MCP refuses a set of blocks for which that draw fails. For the component $j^{*}$ of largest fault probability, the \method{} MCP reports the range of its fault probability over the $n_{\mathrm{fit}}=R-1$ resampled fits. It also reports the share of these fits in which $j^{*}$ stays first, ties included. The same fits give the range of the probability of recovery (Appendix~\ref{app:server-repair}). For exchangeable fits without ties, a further fit takes each of the $n_{\mathrm{fit}}+1$ ranks with equal probability, so it falls outside the range of the $n_{\mathrm{fit}}$ fits with probability $2/(n_{\mathrm{fit}}+1)$. Therefore, the range covers it with probability $(n_{\mathrm{fit}}-1)/(n_{\mathrm{fit}}+1)$, which reaches $1-\alpha$ exactly when
+\begin{equation}
+n_{\mathrm{fit}}\ \ge\ \frac{2-\alpha}{\alpha}.
+\label{eq:app-fits}
+\end{equation}
+Multiplying $(n_{\mathrm{fit}}-1)/(n_{\mathrm{fit}}+1)\ge1-\alpha$ by $n_{\mathrm{fit}}+1>0$ gives $n_{\mathrm{fit}}-1\ge(1-\alpha)(n_{\mathrm{fit}}+1)$, which is $\alpha\,n_{\mathrm{fit}}\ge2-\alpha$, and division by $\alpha>0$ gives Equation~\eqref{eq:app-fits}. In the runs on the test cases, every ranking and every repair estimate of the \method{} MCP carries \valMcpResamples{} resampled fits, more than the \valMcpFitsForLevel{} that the condition requires at the declared $\alpha$, so the reported range stands for this level.
+
+\subsection{Acting or Reading}
+\label{app:mcp}
+The comparison of Section~\ref{sec:server} extends the myopic rule of decision-theoretic troubleshooting~\cite{heckerman1995decisiontheoretic} to several faults. It sets the expected loss of acting on the most probable combination $h_{\mathrm{top}}$ against the expected loss of reading one cycle of sensor group $g$ first,
+\begin{equation}
+\begin{aligned}
+L_{\mathrm{act}}&=\sum_h b_t(h)\,\ell(h_{\mathrm{top}},h),\\
+L_{\mathrm{obs}}(g)&=C_t(g)+\mathbb{E}_{y}\Bigl[\sum_h b_{g,y}(h)\,\ell(h^{g,y}_{\mathrm{top}},h)\Bigr],
+\end{aligned}
+\label{eq:voi}
+\end{equation}
+where $\ell(\hat h,h)$ is the loss of acting on $\hat h$ when $h$ is true, $C_t(g)$ is the cost of the reading, and $b_{g,y}$ is the belief after the reading $y$, with $h^{g,y}_{\mathrm{top}}$ on top. Every ranking reply that the \method{} agent receives reports both losses. The losses of Equation~\eqref{eq:voi} rest on four costs, which the \method{} MCP takes from the released rules at the current cycle $t$, with $t_{\max}-t$ cycles left before the horizon. An unnecessary replacement of component $j$ costs $C_u(j)=\pi_{\mathrm{part}}(j)+\pi_{\mathrm{repair}}+\lambda_{\mathrm{stop}}D_j$, the price of its part and the repair charge plus the production loss of the stopped rig over its repair downtime $D_j$. A fault of $j$ at level $l$ that no order repairs costs $C_m(j,l)=\lambda_j(l)\,(t_{\max}-t)$, with the loss rates of Equation~\eqref{eq:app-loss}. A read of one cycle of sensor group $g$ costs $C_t(g)=\pi(g)+d(g)\,\bar\lambda$, its price plus its duration $d(g)$ in cycles times the production loss rate $\bar\lambda=\sum_h b_t(h)\sum_j\lambda_j(h_j)$ under the belief. A wrong diagnosis costs $C_d=\pi_{\mathrm{mis}}$. Acting on combination $\hat h$ replaces its faulty components and diagnoses $\hat h$, so under the true combination $h$ it loses
+\begin{equation}
+\begin{aligned}
+\ell(\hat h,h)={}&\sum_{j}\mathbf{1}\bigl[\hat h_j\neq h_{0j},\ h_j=h_{0j}\bigr]\,C_u(j)\\
+&+\sum_{j}\mathbf{1}\bigl[\hat h_j=h_{0j},\ h_j\neq h_{0j}\bigr]\,C_m(j,h_j)\\
+&+C_d\,\mathbf{1}[\hat h\neq h],
+\end{aligned}
+\label{eq:app-actloss}
+\end{equation}
+where the price of the necessary repairs is taken as equal under every act and left out.
+
+The reading $y$ of group $g$ is drawn from the mixture $\sum_h b_g(h)\,p_g(y\mid h)$. Here $b_g$ is the belief that the reading meets, one prediction step ahead when the read takes a cycle. The density $p_g(y\mid h)$ is the Gaussian whose mean and covariance match the first two moments of the reading over the states of combination $h$, so a draw needs one Gaussian per combination rather than one per state. The belief after the reading is $b_{g,y}(h)\propto b_g(h)\,p_g(y\mid h)$, whose normalizing constant is the density $p_g(y)$ of the mixture. Since $p_g(y)\,b_{g,y}(h)=b_g(h)\,p_g(y\mid h)$, the loss $L_{\mathrm{obs}}(g)$ averages the loss of the act after the reading over the joint distribution of the true combination and the reading. The \method{} MCP estimates this average by the mean over \valMcpSamples{} draws per group from a generator with seed \valMcpSeed{} and reports it with its standard error. The comparison names the read of smallest $L_{\mathrm{obs}}$ when that loss lies below $L_{\mathrm{act}}$. On the base configuration, a read costs one call. An act that differs from the truth in any level costs the $n_t$ calls left before the step limit once, since one error fails the episode. Act $\hat h$ then has the expected loss $\sum_hb_t(h)\,n_t\,\mathbf{1}[\hat h\neq h]=n_t\,(1-b_t(\hat h))$, which the most probable combination minimizes.
+
+\subsection{Advice}
+\label{app:server-advice}
+The advice does not follow the comparison of Equation~\eqref{eq:voi}, which looks one read ahead and so names no read when only two or more reads jointly would lower the loss of acting. Where reads have prices, the advice names the read of the sensor group that adds the most summaries to those already shown, with ties going to the lower price and then to the name of the group. The read covers the cycles that the configuration can still serve and that the budget pays beside the reserve. After each read, the summaries of its group count as shown, and the rule names reads in turn until it names none. This rule reads no belief, so no outcome of a reading changes the reads that it names. On the base configuration, ties go to the lower $L_{\mathrm{obs}}$, and the call must fit the calls left beside the reserve. The reserve is what completing a repair needs by the rule of Appendix~\ref{app:agent-complete}, without the price of the verifying reading. It covers the repair of every component where reads have prices and the repair of the most probable combination on the base configuration.
+
+No fixed cut on the probability of the most probable combination decides the advice since such a cut stands for one ratio of prices. Under the comparison of Equation~\eqref{eq:voi}, let one uncertain component be at one known faulty level with probability $p>1/2$ and healthy otherwise, and let one read at cost $C_t$ resolve it. Acting then loses $(1-p)(C_u+C_d)$, since a healthy component is replaced and diagnosed wrongly. Reading first loses $C_t$, since the act after the read is correct. Dividing $(1-p)(C_u+C_d)\le C_t$ by $C_u+C_d>0$ shows that acting costs no more than reading exactly when
+\begin{equation}
+p\ \ge\ 1-\frac{C_t}{C_u+C_d}.
+\label{eq:app-threshold}
+\end{equation}
+The cut moves with the prices of the episode, so another asset needs no new constant. A test of the repository checks that the cut follows these prices.
+
+\subsection{Outcome of a Repair}
+\label{app:server-repair}
+The most probable combinations can call for repairs of different components, so one diagnosis alone hides the alternatives. For each distinct set $\mathcal{P}$ of faulty components among these combinations, a plan predicts the probability of recovery from the belief $b'$ after the repairs of $\mathcal{P}$,
+\begin{equation}
+p_{\mathrm{rec}}=b'(h_0)=\sum_{h:\,\mathcal{F}(h)\subseteq\mathcal{P}}b_t(h),
+\label{eq:recovery}
+\end{equation}
+where $\mathcal{F}(h)$ is the set of components that are faulty in $h$, and the second equality holds when every order restores its component and no other rule changes the combination before the last order closes. An estimate predicts what a repair does by running the prediction step through the visit that the repair needs. A visit that repairs the components $\mathcal{P}$ moves the belief through the prediction steps of its cycles. In these steps, the order on $c\in\mathcal{P}$ restores $c$ at its close only when every component that $c$ depends on is healthy (Equation~\eqref{eq:app-depend}). Only a reading after the last close shows the state after the repair, so the prediction is the belief $b'$ that the first such reading meets. The \method{} MCP reports the probability under $b_t$ that some component of $\mathcal{P}$ is faulty. It also reports $p_{\mathrm{rec}}$ with its range over the resampled fits. The predicted combination $\hat h'$ is the most probable combination of $b'$, with ties in the order of the level grid. Under the condition stated with Equation~\eqref{eq:recovery}, the combination $h'$ after the visit has $h'_c=h_{0c}$ for every $c\in\mathcal{P}$ and $h'_j=h_j$ for every other component. Since $p_{\mathrm{rec}}=\sum_hb_t(h)\,\mathbf{1}[h'=h_0]$, a combination $h$ counts exactly when every component outside $\mathcal{P}$ is healthy in it. This is the condition $\mathcal{F}(h)\subseteq\mathcal{P}$ of the second equality of Equation~\eqref{eq:recovery}.
+
+\subsection{Prediction Intervals}
+\label{app:server-intervals}
+Calibration cycle $i$ of combination $h_i$ has the score $s_{ik}=\lvert y_{ik}-\mu_{-i,k}(h_i)\rvert/\sigma_k$ on feature $k$, its distance from a fit $\mu_{-i}$ without its block in standard deviations $\sigma_k$ within a block. From these scores, the interval around the mean $\mu_k(\hat h')$ of the most probable combination $\hat h'$ of $b'$ takes the half width $\hat q_k\,\sigma_k$ with the weighted quantile
+\begin{equation}
+\begin{aligned}
+\hat q_k=\min\Bigl\{q:\ &\sum_{i}\omega_i\,\mathbf{1}[s_{ik}\le q]\\
+&\ge(1-\alpha)(n_{\mathrm{cal}}+1)\Bigr\},
+\end{aligned}
+\label{eq:conformal}
+\end{equation}
+where $\alpha=\valMcpAlpha$ is the declared error level, $n_{\mathrm{cal}}$ is the number of calibration blocks, and $\omega_i$ is one over the number of cycles in the block of cycle $i$.
+
+The guarantee of the intervals of Equation~\eqref{eq:conformal} rests on exchangeability, which holds across the recorded blocks rather than across the correlated cycles of one block, so every block of the calibration set carries one unit of weight. The calibration set holds the cycles of the $n_{\mathrm{cal}}$ recorded blocks other than that of the initial combination. The fit $\mu_{-i}$ that scores calibration cycle $i$ leaves out the block of the initial combination as well as its own, and $\sigma_k$ is the pooled within-block standard deviation of feature $k$. The level is reachable when the required weight $(1-\alpha)(n_{\mathrm{cal}}+1)$ is at most the total weight $\sum_i\omega_i=n_{\mathrm{cal}}$. Subtracting $(1-\alpha)\,n_{\mathrm{cal}}$ from both sides leaves $1-\alpha\le\alpha\,n_{\mathrm{cal}}$, so the level takes $n_{\mathrm{cal}}\ge(1-\alpha)/\alpha$ blocks. These are \valMcpBlocksForLevel{} blocks at the declared $\alpha$, against the \valMcpCalBlocks{} blocks of the rig. When the level is not reachable, $\hat q_k$ is the largest score, and the reply states that the interval has no level.
+
+A uniformly drawn cycle of a uniformly drawn calibration block is calibration cycle $i$ with probability $\omega_i/n_{\mathrm{cal}}$. Therefore, feature $k$ of the drawn cycle lies within $\hat q_k\,\sigma_k$ of its leave-one-block-out mean with probability
+\begin{equation}
+\begin{aligned}
+\sum_i\frac{\omega_i}{n_{\mathrm{cal}}}\,\mathbf{1}[s_{ik}\le\hat q_k]&\ge\frac{(1-\alpha)(n_{\mathrm{cal}}+1)}{n_{\mathrm{cal}}}\\
+&\ge 1-\alpha.
+\end{aligned}
+\label{eq:app-coverage}
+\end{equation}
+At a reachable level, the first inequality is the condition of Equation~\eqref{eq:conformal} divided by $n_{\mathrm{cal}}$, and the second holds because $(n_{\mathrm{cal}}+1)/n_{\mathrm{cal}}>1$. The guarantee is marginal over the recorded blocks, and no level holds for one named combination.
+
+\subsection{Check of a Repair}
+\label{app:server-check}
+A plan with a high probability of recovery can still be wrong, so the \method{} MCP checks it against a reading that shows every repaired component. A reading verifies the repair of the components $\mathcal{P}$ when, for every $c\in\mathcal{P}$, it holds a channel that a tool answer has stated as indicating $c$. When no answer states such a channel for $c$ that some sensor group holds, the reading must hold every channel of the asset. The first such reading $y'$ after the last close is scored by its largest standardized deviation over the predicted summaries $I'$ that it holds,
+\begin{equation}
+s(y')=\max_{k\in I'}\frac{\lvert y'_k-\mu_k(\hat h')\rvert}{\sigma_k},
+\label{eq:app-pvalue}
+\end{equation}
+and its conformal p value is $p=(1+W)/(n_{\mathrm{cal}}+1)$, where the weight $W$ sums the weights of the calibration cycles $i$ with $\max_{k\in I'}s_{ik}\ge s(y')$. The reading refutes the plan when $p\le\alpha$. One score per reading replaces a test per summary because the smallest p value, $1/(n_{\mathrm{cal}}+1)$, lies above the Bonferroni level $\alpha/n_{\mathrm{sum}}$ whenever a reading holds $n_{\mathrm{sum}}>\alpha(n_{\mathrm{cal}}+1)$ summaries, which every sensor group of the rig does. Therefore, a test per summary could never reject a reading. A test of the repository finds most cycles of the block one cooler level away from the predicted combination inconsistent with the prediction.
+
+The rate of false alarms is bounded in the same sense as the coverage. Let $W_i$ be the weight $W$ at the score of calibration cycle $i$. The cycles with $p\le\alpha$ are those with $W_i\le\alpha(n_{\mathrm{cal}}+1)-1$, and they form the set $\mathcal{W}$. When the level is not reachable, the right side is negative and the set is empty. Otherwise, let $i_0$ be the cycle of smallest score in a nonempty $\mathcal{W}$. Since $W$ falls as the score rises, $W_{i_0}$ counts every cycle of the set, so
+\[
+\begin{aligned}
+\sum_{i\in\mathcal{W}}\omega_i&\le W_{i_0}\le\alpha(n_{\mathrm{cal}}+1)-1,\\
+\sum_{i\in\mathcal{W}}\frac{\omega_i}{n_{\mathrm{cal}}}&\le\frac{\alpha(n_{\mathrm{cal}}+1)-1}{n_{\mathrm{cal}}}=\alpha-\frac{1-\alpha}{n_{\mathrm{cal}}}<\alpha.
+\end{aligned}
+\]
+The left side of the second line is the probability that a uniformly drawn cycle of a uniformly drawn calibration block is found inconsistent, so it stays below $\alpha$.
+
+\input{app_mcp}
+
+\input{app_agent}

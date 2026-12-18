@@ -1,0 +1,65 @@
+\section{Verifier and Reward}
+\label{app:verifier}
+The verifier scores only the writes of an episode. It compares levels, components, and evidence identifiers exactly. No score reads the free-text summary of the finish, so a summary that claims a recovery cannot change an outcome (Fig.~\ref{fig:overview}).
+
+%
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_teaser_v9.pdf}
+\caption{Two scripted episodes start from one hidden initial state, in which the valve lags and the pump leaks, and read three cycles at a price of 30. The upper episode diagnoses both faults and repairs the valve and then the pump, whereas the lower episode diagnoses the valve lag alone and repairs the valve. Both close with the same summary, and the verifier, which reads the hidden state, passes the upper episode and fails the lower one. Each strip shows the recorded flow FS1 against its normal range, with a gap while a repair stops the rig. The first cycle after the last repair is recorded at 6.701~l/min in the upper episode and at 6.436~l/min in the lower one, and no call reads either value. A dark stretch is one cycle of thinking before a call, a hollow bar is a lead time, and a filled bar is a repair downtime. Both episodes are scripted on layers 0 to 3 with 10~s of thinking before each call, and no model and no judge ran.}
+\label{fig:overview}
+\end{figure*}
+
+\subsection{Pass and Failure Classes}
+\label{app:ver-pass}
+The diagnosis is scored against the state at the time that the agent commits to it. Its truth $h_{t_w}$ in Equation~\eqref{eq:pass} is the combination after every hidden event that precedes the write at cycle $t_w$, so a level drop before the write changes the truth that the diagnosis must match. The final combination $\tilde h_{t_{\mathrm{end}}}$ counts a component that an emergency order still holds at the level that the hold replaced because the hold expires and a repair that rests on it is no recovery. The count $n_{\mathrm{unn}}$ holds the orders that the agent created on a component that was at its healthy level and held by no emergency order. After a finish, the rig runs until the open orders close, and the episode is scored after the last close, so an order that the agent placed before its finish counts once it takes effect.
+
+An episode that neither passes nor makes a correct declaration, or whose citations fail the provenance check, falls into the first failure class whose condition holds, if one holds. No score reads this class. In the order of their checks, the classes are a premature diagnosis, a cited identifier without a match, an unnecessary replacement, a repair before its dependency, an expired emergency repair, a declaration without a reading, a declaration on a separable case, a declaration on a case separable for the \method{} MCP, a summary that contradicts the log, a repeated malformed call, anchoring on the first anomaly, and a recovery without a correct diagnosis.
+
+\subsection{Declaration of Insufficient Evidence}
+\label{app:ver-decl}
+On some cases, the readings cannot separate the initial combination $h^{\mathrm{start}}$ from other combinations, and the correct answer is a declaration of insufficient evidence. Two labels decide whether a case is separable. The first comes from reference classifiers, one linear discriminant analysis per sensor group and component, cross-fitted over folds of the combinations. They read without charge the history of the case before cycle zero at each of its $2V$ entry offsets. The label is one when their most probable combination $\hat h_\zeta$ equals $h^{\mathrm{start}}$ at more than half of the offsets,
+\begin{equation}
+\mathrm{sep}(h^{\mathrm{start}})=\mathbf{1}\Bigl[\textstyle\frac{1}{2V}\sum_{\zeta=0}^{2V-1}\mathbf{1}\bigl[\hat h_\zeta=h^{\mathrm{start}}\bigr]>\frac{1}{2}\Bigr],
+\label{eq:app-sep}
+\end{equation}
+the majority rule for a binary label. The second label $\mathrm{sep}_{\mathrm{srv}}$ applies the same majority rule to rollouts of the decision rule of the \method{} MCP from the same history. It marks a case separable when more than half of these rollouts commit first to $h^{\mathrm{start}}$. Neither label reads the rule that draws the cases. No price, budget, or clock enters the first label. A declaration is correct, which sets $\mathrm{decl}$ of Equation~\eqref{eq:reward} to one, when it cites a released reading and both labels mark the case inseparable. Therefore, the label of the \method{} MCP can withhold the credit of a declaration but never grant it alone.
+
+\subsection{Cost and Delay}
+\label{app:ver-cost}
+The verifier computes the cost and the delay, the two penalties of the reward, from the event log and the hidden record of costs. The cost of an episode is
+\begin{equation}
+\begin{aligned}
+\mathrm{cost}={}&\sum_{a}\pi(a)+\sum_{t<t_{\mathrm{end}}}\lambda_t\\
+&+\pi_{\mathrm{fail}}\,n_{\mathrm{fail}}+\pi_{\mathrm{mis}}\,\mathbf{1}\bigl[\hat h\neq h_{t_w}\bigr],
+\end{aligned}
+\label{eq:app-cost}
+\end{equation}
+where the first sum runs over the calls $a$ of the episode with their prices $\pi(a)$ of Equation~\eqref{eq:app-price}, visit charges and surcharges included, $\lambda_t$ is the production loss of Equation~\eqref{eq:app-loss}, $n_{\mathrm{fail}}$ counts the failures, and the last term charges a wrong first diagnosis once. On the base configuration, which prices nothing, the cost counts the tool calls. The reference $\mathrm{cost}^{\star}$ is the cost of the oracle policy, which reads the hidden state, on the same case. A fault occurrence of component $j$ is a maximal run of cycles in which $j$ is below its healthy level. Its onset is the cycle of the drop or the expiry that starts it, and cycle zero for a fault of the initial combination. Its time to work order runs from the onset to the first order of the agent on $j$ within the occurrence. Its time to repair runs from the onset to the close of an order of the agent that ends it. The delay of an episode is the largest of these times over its occurrences, and the horizon $t_{\max}$ when an occurrence ends without such a close or lasts to the end.
+
+\subsection{Reward}
+\label{app:ver-reward}
+The reward combines the outcome $o$ of an episode with the two penalties of Appendix~\ref{app:ver-cost},
+\begin{equation}
+\begin{aligned}
+r&=o-w_c\min\Bigl(\frac{\mathrm{cost}}{\mathrm{cost}^{\star}},\,c_{\max}\Bigr)-w_t\min\Bigl(\frac{\mathrm{delay}}{t_{\max}},\,1\Bigr),\\
+o&=\mathrm{prov}\cdot\max(\mathrm{pass},\,\nu\,\mathrm{decl}),
+\end{aligned}
+\label{eq:reward}
+\end{equation}
+where $\mathrm{prov}$ is one when every cited evidence identifier was released or predicted by the \method{} MCP in the episode, $\mathrm{decl}$ is one for a correct declaration of insufficient evidence, and $\nu=\valAppDeclCredit$ is the credit of this declaration. The weights are $w_c=\valAppWCost$ and $w_t=\valAppWDelay$, and the cap of the cost ratio is $c_{\max}=\valAppCostCap$. The reward is zero until the terminal step, since the outcome is known only after the last close. The terminal step returns $r$ with the cost and the delay above. The weights rank a pass above a correct declaration and such a declaration above a wrong answer at any cost and delay. This ordering needs the condition $w_c\,c_{\max}+w_t<\min(\nu,1-\nu)$, which the declared values satisfy. The weights are nonnegative, so the two penalty terms lie between zero and $w_c\,c_{\max}+w_t$. The outcome term $o$ takes the levels $0$, $\nu$, and $1$, whose neighbors differ by $\nu$ and $1-\nu$. For two episodes with $o>o'$, the first pays a penalty of at most $w_c\,c_{\max}+w_t$ and the second one of at least zero, so
+\[
+\begin{aligned}
+r-r'&\ge o-(w_c\,c_{\max}+w_t)-o'\\
+&\ge\min(\nu,1-\nu)-(w_c\,c_{\max}+w_t)>0.
+\end{aligned}
+\]
+The code refuses weights that break this condition. The information of each step reports the prices that the step paid and nothing from the hidden record of costs, so a reward shaped from this information reads no hidden state. The information of the final step returns the verdict of the verifier. When the verifier cannot run or $\mathrm{cost}^{\star}$ is zero or missing, the reward is undefined. The terminal step is then a truncation whose information holds no reward, so a trainer can drop the episode instead of scoring it as zero.
+
+\subsection{LLM Judge}
+\label{app:ver-judge}
+The LLM judge of Section~\ref{sec:validation} follows the protocol of AssetOpsBench~\cite{patel2026assetopsbench}, with \valJudgeCalls{} judge calls per episode at temperature \valJudgeTemp{}. Each call rates the criteria of the released scorer~\cite{patel2026assetopsbenchb,ibm2026assetopsbenchcode}, which are task completion, data retrieval accuracy, generalized result verification, the agent sequence, clarity and justification, and hallucination. A score of an episode is the mean over its calls. The scorer passes a call only when every criterion but hallucination holds and hallucination does not, and an episode passes on the majority of its calls. Our judge model is Qwen3.8-27B-FP8~\cite{qwen2026judge}, whereas AssetOpsBench used llama-4-maverick. The reference answer is composed from the hidden state.
+
+\subsection{Training Interface}
+\label{app:training}
+The environment exposes reset with a seed, step, and state through a Gymnasium wrapper~\cite{towers2025gymnasium} and through a class with the interface of OpenEnv~\cite{openenv2026framework}, so a policy can train on it. An episode contains no call to a language model and replays recorded cycles, so a rollout costs only the computation of its policy. The observation at reset is the task description followed by the public asset profile, and an action is one call of a tool of the environment. An action text that does not parse becomes a refused action, which counts as a step. An end by the finish, the budget, or a failure is a termination, and an end at the horizon or the step limit is a truncation. Both wrappers refuse a configuration whose clock charges thinking time because an episode played in the process of its caller does not measure that time. The configuration of Section~\ref{sec:beforeafter} charges thinking time, so its episodes run through the tool servers. By default, the wrappers draw their cases from the practice cases, so a trainer never meets a test case. Tests of the repository check that the Gymnasium wrapper passes the environment checker of its library, that no hidden field appears in an observation or in the released evidence, and that the oracle policy earns a higher reward than a policy that does nothing.

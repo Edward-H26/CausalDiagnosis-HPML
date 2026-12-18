@@ -1,0 +1,33 @@
+setting,commit,case,passed
+with the CausalDiagnosis MCP,2fdd9b1d,50,1
+with the CausalDiagnosis MCP,2fdd9b1d,51,1
+with the CausalDiagnosis MCP,2fdd9b1d,56,1
+with the CausalDiagnosis MCP,2fdd9b1d,57,1
+with the CausalDiagnosis MCP,2fdd9b1d,59,1
+with the CausalDiagnosis MCP,2fdd9b1d,68,1
+with the CausalDiagnosis MCP,2fdd9b1d,70,1
+with the CausalDiagnosis MCP,2fdd9b1d,71,1
+with the CausalDiagnosis MCP,2fdd9b1d,76,1
+with the CausalDiagnosis MCP,2fdd9b1d,77,1
+with the CausalDiagnosis MCP,2fdd9b1d,85,1
+with the CausalDiagnosis MCP,2fdd9b1d,89,1
+"without it, reference table and classifier hint",a566db17,50,1
+"without it, reference table and classifier hint",a566db17,51,0
+"without it, reference table and classifier hint",a566db17,56,1
+"without it, reference table and classifier hint",a566db17,57,1
+"without it, reference table and classifier hint",a566db17,59,0
+"without it, reference table and classifier hint",a566db17,68,0
+"without it, reference table and classifier hint",a566db17,70,0
+"without it, reference table and classifier hint",a566db17,71,1
+"without it, reference table and classifier hint",a566db17,76,0
+"without it, reference table and classifier hint",a566db17,77,1
+"without it, reference table only",a566db17,50,0
+"without it, reference table only",a566db17,51,0
+"without it, reference table only",a566db17,56,0
+"without it, reference table only",a566db17,57,0
+"without it, reference table only",a566db17,59,0
+"without it, reference table only",a566db17,68,0
+"without it, reference table only",a566db17,70,0
+"without it, reference table only",a566db17,71,0
+"without it, reference table only",a566db17,76,0
+"without it, reference table only",a566db17,77,0

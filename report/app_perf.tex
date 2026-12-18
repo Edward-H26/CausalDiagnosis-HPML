@@ -1,0 +1,180 @@
+%
+%
+%
+\section{\method{} MCP Changes and Performance Model}
+\label{app:perf}
+\label{app:impl}
+The optimized \method{} MCP removes work that the baseline repeats and leaves what the \method{} MCP computes unchanged. The changes touch four source files of the \method{} MCP and their tests. None of the three changes starts a thread or a process, so the optimized \method{} MCP uses no more cores than the baseline. A model of the episode time then relates the faster \method{} MCP to the faster episode and bounds what a faster GPU could add.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.05\columnwidth, y=0.36cm, font=\scriptsize, word/.style={inner sep=0pt, text height=1.3ex, text depth=0pt}]
+  %
+  \node[anchor=west, inner sep=0pt] at (0,4.2) {(a) baseline, every call starts at the first cycle};
+  \node[anchor=west, inner sep=0pt] at (11.2,4.2) {optimized, only the new cycles};
+  \foreach \k in {1,2,3} {
+    \node[anchor=west, inner sep=0pt] at (0,4.2-1.15*\k) {call \k};
+    \foreach \xa in {2.1,11.2} {
+      \fill[llm] (\xa+2.2*\k-2.2,3.75-1.15*\k) rectangle (\xa+2.2*\k,4.65-1.15*\k);
+      \node[white, word] at (\xa+2.2*\k-1.1,4.2-1.15*\k) {new};
+    }
+  }
+  \foreach \k in {2,3} {
+    \fill[srv] (2.1,3.75-1.15*\k) rectangle (2.1+2.2*\k-2.2,4.65-1.15*\k);
+    \node[white, word] at (1.0+1.1*\k,4.2-1.15*\k) {repeated};
+    \draw[startc, fill=reused] (11.2,3.75-1.15*\k) rectangle (11.2+2.2*\k-2.2,4.65-1.15*\k);
+    \node[word] at (10.1+1.1*\k,4.2-1.15*\k) {reused};
+  }
+  \foreach \xa in {2.1,11.2}
+    \node[anchor=west, inner sep=0pt] at (\xa,-0.35) {cycles of the episode $\rightarrow$};
+  %
+  \node[anchor=west, inner sep=0pt] at (0,-1.75) {(b) baseline, a branch copies the arrays};
+  \node[anchor=west, inner sep=0pt] at (11.2,-1.75) {optimized, a row index and one copy};
+  \draw (0.2,-3.95) rectangle (1.6,-3.05); \node[word] at (0.9,-3.5) {state};
+  \draw[fill=reused] (1.6,-3.95) rectangle (3.5,-3.05); \node[word] at (2.55,-3.5) {arrays};
+  \draw[->] (3.7,-3.5) -- (4.7,-3.5);
+  \foreach \y in {-3.4,-4.5} {
+    \draw (4.9,\y) rectangle (6.3,\y+0.9); \node[word] at (5.6,\y+0.45) {state};
+    \draw[fill=srv] (6.3,\y) rectangle (8.2,\y+0.9); \node[white, word] at (7.25,\y+0.45) {copy};
+  }
+  \draw (11.2,-3.95) rectangle (12.5,-3.05); \node[word] at (11.85,-3.5) {state};
+  \draw (12.5,-3.95) rectangle (13.9,-3.05); \node[word] at (13.2,-3.5) {index};
+  \draw[->] (14.0,-3.5) -- (14.7,-3.5);
+  \foreach \y in {-3.4,-4.5} {
+    \draw (14.8,\y) rectangle (16.1,\y+0.9); \node[word] at (15.45,\y+0.45) {state};
+    \draw (16.1,\y) rectangle (17.5,\y+0.9); \node[word] at (16.8,\y+0.45) {index};
+  }
+  \draw[->] (17.6,-3.5) -- (18.2,-3.5);
+  \draw[fill=llm] (18.3,-4.5) rectangle (20.0,-2.5); \node[white, word] at (19.15,-3.1) {one}; \node[white, word] at (19.15,-3.9) {copy};
+\end{tikzpicture}
+\caption{The first two \method{} MCP changes as a schematic. (a) The kept filters. (b) The single copy of the arrays.}
+\label{fig:mechanism}
+\end{figure}
+
+\subsection{Kept Filters}
+\label{app:kept}
+Successive calls of one episode replay the same early cycles, which a kept filter saves (Fig.~\ref{fig:mechanism}a). Each kept filter is stored before it takes in the evidence of the cycle at which the clock stands. A later replay at cycle $t$ resumes from the kept filter with the latest cycle $t^{\mathrm{res}}\le t$ that meets four conditions. The first three require that the kept filter was replayed on the same sensor model, under the same public rules and processes, and with the same maintenance history and clock setting. The fourth requires that the evidence that the new replay consumes before cycle $t^{\mathrm{res}}$ equals, item by item and in the same order, the evidence that the kept filter consumed. The replay then runs only the prediction steps of cycles $t^{\mathrm{res}},\dots,t-1$, which gives the count $n^{\mathrm{opt}}_{\mathrm{step}}$ of Equation~\eqref{eq:steps}. A replay that matches no kept filter starts from the prior.
+
+The driver launches a new \method{} MCP for every episode, and its list of kept filters starts empty. Therefore, a kept filter comes from an earlier replay of the same episode, so $t^{\mathrm{res}}_i\le t_{i-1}$ with $t_0=0$. Adding and subtracting $t_{i-1}$ in every term splits the count into a telescoping sum and an excess,
+\begin{equation}
+n^{\mathrm{opt}}_{\mathrm{step}}=t_N+\sum_{i=1}^{N}\bigl(t_{i-1}-t^{\mathrm{res}}_i\bigr),
+\label{eq:app-replay}
+\end{equation}
+since
+\[
+\begin{aligned}
+\sum_{i=1}^{N}(t_i-t^{\mathrm{res}}_i)&=\sum_{i=1}^{N}(t_i-t_{i-1})+\sum_{i=1}^{N}(t_{i-1}-t^{\mathrm{res}}_i),\\
+\sum_{i=1}^{N}(t_i-t_{i-1})&=t_N-t_0=t_N.
+\end{aligned}
+\]
+Every term of the excess is nonnegative because $t^{\mathrm{res}}_i\le t_{i-1}$, which gives the floor $t_N$ of Equation~\eqref{eq:steps}. A term vanishes when replay $i$ resumes from replay $i-1$, so the count equals the floor when every replay resumes from the one before it. A replay from the prior, such as the first replay on a new sensor model (Appendix~\ref{app:model-once}), adds the $t_{i-1}$ cycles that it repeats. The baseline count is at most $N\,t_N$ because $t_i\le t_N$, so kept filters divide the prediction steps by at most $N$. Replays at equal intervals, $t_i=i\,t_N/N$, give the baseline
+\[
+n^{\mathrm{base}}_{\mathrm{step}}=\frac{t_N}{N}\sum_{i=1}^{N}i=\frac{t_N}{N}\cdot\frac{N(N+1)}{2}=\frac{(N+1)\,t_N}{2},
+\]
+which is $(N+1)/2$ times the floor.
+
+A resumed filter holds the arrays of a replay from the prior, which follows by induction over the replays and their cycles. Both start from the same prior, since the third condition fixes the maintenance history that the prior reads and the fourth compares the readings of negative cycles that a replay takes in before its first step. The first three conditions fix the functions that the steps apply, and the fourth makes the evidence of every step equal item by item, so two filters that agree before a step agree after it. A test of the repository compares every array of the two after every call of an episode, and a second test compares the answers of the \method{} MCP with and without kept filters. On the test cases, the duration of a baseline ranking call grows with the cycle of the call, whereas an optimized call that resumes from a kept filter replays only the cycles since that filter (Fig.~\ref{fig:calls}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/report_fig_rank_calls.pdf}
+\caption{Duration of the \valPairRankCallsBefore{} baseline (circles) and \valPairRankCallsAfter{} optimized (triangles) ranking calls against the cycle of the call, on the \pendHeadEpN{} test cases.}
+\label{fig:calls}
+\end{figure}
+
+\subsection{Single Copy of the Intercept Means}
+\label{app:copy}
+Every state of the filter carries the intercept means $u^{(i)}_x$ of all $R$ fits (Appendix~\ref{app:server-update}), $R\,n_{\mathrm{feat}}$ numbers for $n_{\mathrm{feat}}$ features. A branch or a merge of the deterioration kernel of Equation~\eqref{eq:app-hazard} changes none of these numbers. However, the baseline copies their arrays at every branch and at every merge. The optimized version carries one row index per state through the branches and merges and copies the arrays once per cycle, after the last component (Fig.~\ref{fig:mechanism}b). A test of the repository compares every array of the two kernels on random states.
+
+The count of copied numbers follows the kernel of one cycle, which takes the components in turn. Before component $j$, the kernel holds $n_{j-1}$ states, of which $n^{\mathrm{br}}_j$ have $q_j>0$ and branch. The merge after component $j$ writes $n^{\mathrm{mg}}_j$ states, the states of positive weight when it drops states of zero weight and the first state of every group of equal states when it merges, and none when it does neither. A component without a branching state changes nothing. In the baseline version, the branch copies the intercept means of the $n^{\mathrm{br}}_j$ branching states, the concatenation writes those of all $n_{j-1}+n^{\mathrm{br}}_j$ states into a new array, and the merge writes those of its $n^{\mathrm{mg}}_j$ states. The optimized version writes the indices of the $n_0$ states that enter the kernel and carries one index per state through the same branches and merges. It gathers the intercept means of the $n_{\mathrm{end}}$ states that leave the kernel once, after the last component. Over the set $J_+$ of components with $n^{\mathrm{br}}_j>0$, the kernels of one cycle write
+\begin{equation}
+\begin{aligned}
+Z&=\sum_{j\in J_+}\bigl(2n^{\mathrm{br}}_j+n_{j-1}+n^{\mathrm{mg}}_j\bigr),\\
+M^{\mathrm{base}}&=R\,n_{\mathrm{feat}}\,Z,\\
+M^{\mathrm{opt}}&=n_0+Z+R\,n_{\mathrm{feat}}\,n_{\mathrm{end}},\\
+\frac{M^{\mathrm{opt}}}{M^{\mathrm{base}}}&=\frac{n_0+Z}{R\,n_{\mathrm{feat}}\,Z}+\frac{n_{\mathrm{end}}}{Z}
+\end{aligned}
+\label{eq:app-copies}
+\end{equation}
+numbers, the ratio holding when some component branches. The three writes of the baseline for component $j$ cover $n^{\mathrm{br}}_j+(n_{j-1}+n^{\mathrm{br}}_j)+n^{\mathrm{mg}}_j$ states, which is the term of $Z$, with $R\,n_{\mathrm{feat}}$ numbers per state. The optimized version writes one index for each of the same states beside the $n_0$ first indices and the gather, and the division of its count by $R\,n_{\mathrm{feat}}\,Z$ gives the ratio. The $n_{\mathrm{end}}$ states that leave the kernel are at most the $n_{j-1}+n^{\mathrm{br}}_j$ states of the concatenation of the last branching component $j$, so the gather writes no more numbers than the baseline writes in that one concatenation. The combinations, labels, memories, and weights of the states are copied in both versions. Both kernels end with equal arrays, since a drop changes no intercept mean and a merge keeps the intercept means of the first of the merged states in both versions. The gigabytes of Appendix~\ref{app:scripted} count the new arrays of intercept means over whole scripted episodes, inside and outside the kernels.
+
+\subsection{Sensor Model Built Once}
+\label{app:model-once}
+The sensor model leaves out the blocks of the released readings (Appendix~\ref{app:server-sensor}), so the baseline fits it again whenever the released readings change. It also pads every fit with a sleep up to one time budget, derived from a reference fit, so that the duration of a call does not depend on which blocks the readings come from. The optimized version keeps one sensor model per ordered sequence of blocks and fits a sequence only when the process of the \method{} MCP first meets it. It does not pad, so the duration of a call depends on whether its sequence is new. Kept filters are bound to the sensor model on which they were replayed. Therefore, a reading from a block that no earlier reading came from starts a new sensor model, and the first replay on that model starts from the prior. Appendix~\ref{app:practice} times this change alone.
+
+\subsection{Decomposition of the Episode Reduction}
+\label{app:decomp}
+The reduction of the episode splits into contributions of its stages, which shows how much of it the \method{} MCP explains. By Equation~\eqref{eq:stages}, the four stages of an episode sum to its time $T$, so their means over the paired cases sum to the mean episode time $\bar T$ of each version. With the share $f_k=\bar T^{\mathrm{base}}_k/\bar T^{\mathrm{base}}$ of stage $k$ in the baseline episode and the reduction $\rho_k$ of the stage by Equation~\eqref{eq:app-reduction}, the reduction of the episode is
+\begin{equation}
+\rho=100\,\frac{\sum_{k}\bigl(\bar T^{\mathrm{base}}_k-\bar T^{\mathrm{opt}}_k\bigr)}{\bar T^{\mathrm{base}}}=\sum_{k}f_k\,\rho_k,
+\label{eq:app-decomp}
+\end{equation}
+where the contribution $f_k\rho_k$ of stage $k$ is in percentage points. Replacing each episode mean by the sum of its stage means gives
+\[
+\begin{aligned}
+\rho&=100\,\frac{\bar T^{\mathrm{base}}-\bar T^{\mathrm{opt}}}{\bar T^{\mathrm{base}}}=100\sum_k\frac{\bar T^{\mathrm{base}}_k-\bar T^{\mathrm{opt}}_k}{\bar T^{\mathrm{base}}}\\
+&=\sum_k\frac{\bar T^{\mathrm{base}}_k}{\bar T^{\mathrm{base}}}\cdot100\,\Bigl(1-\frac{\bar T^{\mathrm{opt}}_k}{\bar T^{\mathrm{base}}_k}\Bigr)=\sum_kf_k\,\rho_k,
+\end{aligned}
+\]
+where the second line multiplies and divides each term by $\bar T^{\mathrm{base}}_k$, which is positive for every stage. On the \pendHeadEpN{} test cases, the \method{} MCP stage takes $f_{\mathrm{srv}}=\valPairSrvShareBefore\%$ of the baseline episode and falls by $\rho_{\mathrm{srv}}=\valHeadSrvCut\%$, a contribution of \valPairSrvContrib{} points. The model stage takes \valPairLlmShareBefore\% and falls by \valPairLlmCut\%, a contribution of \valPairLlmContrib{} points. The server starts and the rest contribute less than a tenth of a point, and before rounding the four contributions sum to the episode reduction of \valHeadEpCut\%.
+
+\subsection{Bound from the \method{} MCP Stage}
+\label{app:amdahl}
+Amdahl's law~\cite{amdahl1967validity} bounds the episode speedup that a faster \method{} MCP alone can give. When only the \method{} MCP stage changes, by the speedup $X_{\mathrm{srv}}=\bar T^{\mathrm{base}}_{\mathrm{srv}}/\bar T^{\mathrm{opt}}_{\mathrm{srv}}$, Equation~\eqref{eq:app-decomp} keeps the single term $f_{\mathrm{srv}}\rho_{\mathrm{srv}}$ with $\rho_{\mathrm{srv}}=100\,(1-1/X_{\mathrm{srv}})$, and the speedup of the episode is
+\begin{equation}
+X_{\mathrm{A}}=\frac{1}{1-f_{\mathrm{srv}}+f_{\mathrm{srv}}/X_{\mathrm{srv}}}\ \le\ \frac{1}{1-f_{\mathrm{srv}}},
+\label{eq:app-amdahl}
+\end{equation}
+where the right side is the ceiling that a \method{} MCP of zero time would reach. The speedup is $(1-\rho/100)^{-1}$ by Equation~\eqref{eq:app-reduction}, and the single term gives
+\[
+\begin{aligned}
+X_{\mathrm{A}}&=\frac{1}{1-\rho/100}=\frac{1}{1-f_{\mathrm{srv}}\,\rho_{\mathrm{srv}}/100}\\
+&=\frac{1}{1-f_{\mathrm{srv}}\,(1-1/X_{\mathrm{srv}})}=\frac{1}{1-f_{\mathrm{srv}}+f_{\mathrm{srv}}/X_{\mathrm{srv}}}.
+\end{aligned}
+\]
+The term $f_{\mathrm{srv}}/X_{\mathrm{srv}}$ is positive, so leaving it out lowers the denominator and gives the ceiling, which the speedup approaches as $X_{\mathrm{srv}}$ grows. On the \pendHeadEpN{} test cases, the share $f_{\mathrm{srv}}$ and the \method{} MCP speedup $X_{\mathrm{srv}}=\valPairSrvXTwo$ give $X_{\mathrm{A}}=\valPairAmdahlXTwo$, below the ceiling of \valPairAmdahlCeilXTwo, whereas the measured speedup of the episode is \valPairEpXTwo. The bound holds the model stage fixed, but the model stage falls by \valPairLlmCut\%. Almost all of this fall comes from the case with seed \pendModelDropCase, in which the optimized episode ends after \pendModelDropReqAfter{} model requests and the baseline episode makes \pendModelDropReqBefore{} (Table~\ref{tab:app-cases}). On the \valSensEpN{} cases that pass the trajectory check of Appendix~\ref{app:trajectory}, the \method{} MCP takes $f_{\mathrm{srv}}=\valPairSameSrvShareBefore\%$ of the baseline episode, and its time falls from \valPairSameSrvBefore~s to \valPairSameSrvAfter~s, a speedup of $X_{\mathrm{srv}}=\valPairSameSrvXTwo$. Equation~\eqref{eq:app-amdahl} then gives \valPairSameAmdahlXThree, and the measured speedup of the episode on these cases is \valPairSameEpXThree.
+
+\subsection{Prediction on the Practice Cases}
+\label{app:predict}
+The practice cases test a prediction that was written before their runs. It states a \method{} MCP share of \valPredSrvShareLo\% to \valPredSrvShareHi\% of the baseline episode, a \method{} MCP reduction of \pendPredSrvCutLo\% to \pendPredSrvCutHi\%, and a ratio of \valPredLlmRatioLo{} to \valPredLlmRatioHi{} between the model times of the optimized and the baseline version. It also states an episode reduction of \valPredEpCutLo\% to \valPredEpCutHi\%. On the practice cases of Appendix~\ref{app:practice}, the \method{} MCP share is \valMTwoSrvShareB\% and the \method{} MCP reduction is \valMTwoSrvCut\%. The ratio of the model times is \valMTwoRatioLlm, so Equation~\eqref{eq:app-decomp} keeps the \method{} MCP term alone, and the episode reduction of \valMTwoEpCut\% lies inside the predicted range. The test cases exceed this range for two reasons. On all \pendHeadEpN{} cases, the \method{} MCP term of \valPairSrvContrib{} points lies inside it, and the model time, whose fall by \valPairLlmCut\% stays within the predicted ratio, adds \valPairLlmContrib{} points. On the \valSensEpN{} cases that pass the trajectory check, the \method{} MCP reduction lies inside its predicted range, but the \method{} MCP share of \valPairSameSrvShareBefore\% lies above its predicted top of \valPredSrvShareHi\%. The \method{} MCP term alone then gives \valPairSameSrvContrib{} points, and the episode reduction on these cases is \valSensEpCut\%.
+
+\subsection{Roofline of Decoding}
+\label{app:roofline}
+A faster GPU would shorten the model stage only if decoding were bound by compute, and the roofline model shows which bound applies. It bounds the attainable rate of a kernel by the peak compute rate and by the product of the peak memory bandwidth and the arithmetic intensity of the kernel, its floating-point operations per byte of memory traffic~\cite{williams2009roofline}. A decode step of granite-3.3-8b-instruct produces one token of one request. Let $N_{\mathrm{w}}$ be the weights of the matrices of its $n_{\mathrm{lay}}$ layers and of its embedding, which the tied output layer reads, $n_{\mathrm{q}}$ the query heads and $n_{\mathrm{kv}}$ the key and value heads of dimension $d_{\mathrm{head}}$, and $n_c$ the tokens of the context. The step performs $W_{\mathrm{dec}}$ floating-point operations and moves $Q_{\mathrm{dec}}$ bytes,
+\begin{equation}
+\begin{aligned}
+W_{\mathrm{dec}}(n_c)&=2N_{\mathrm{w}}+4\,n_{\mathrm{lay}}\,n_{\mathrm{q}}\,d_{\mathrm{head}}\,n_c,\\
+Q_{\mathrm{dec}}(n_c)&=2N_{\mathrm{w}}+4\,n_{\mathrm{lay}}\,n_{\mathrm{kv}}\,d_{\mathrm{head}}\,n_c.
+\end{aligned}
+\label{eq:app-intensity}
+\end{equation}
+A multiply and an add per weight give $2N_{\mathrm{w}}$ operations, and two bytes per weight in bfloat16 give $2N_{\mathrm{w}}$ bytes. For every context token, the attention of the new token computes a score and adds a weighted value in each query head, which takes $2d_{\mathrm{head}}$ operations each. It also reads a key and a value of $d_{\mathrm{head}}$ numbers each in each key and value head, which takes $2d_{\mathrm{head}}$ bytes each. Therefore, over the $n_{\mathrm{lay}}$ layers, one context token adds
+\[
+\begin{aligned}
+n_{\mathrm{lay}}\,n_{\mathrm{q}}\,(2d_{\mathrm{head}}+2d_{\mathrm{head}})&=4\,n_{\mathrm{lay}}\,n_{\mathrm{q}}\,d_{\mathrm{head}}\ \text{operations},\\
+n_{\mathrm{lay}}\,n_{\mathrm{kv}}\,(2d_{\mathrm{head}}+2d_{\mathrm{head}})&=4\,n_{\mathrm{lay}}\,n_{\mathrm{kv}}\,d_{\mathrm{head}}\ \text{bytes}.
+\end{aligned}
+\]
+Both counts leave out the activations and the write of the new key and value, so $Q_{\mathrm{dec}}$ is a lower bound on the memory traffic of a step. The configuration of the model gives $n_{\mathrm{lay}}=\valCfgLayers$, $n_{\mathrm{q}}=\valCfgHeads$, $n_{\mathrm{kv}}=\valCfgKvHeads$, $d_{\mathrm{head}}=\valCfgHeadDim$, and $N_{\mathrm{w}}=\valCfgWeightsB$ billion, so a step reads \valRoofWeightGbOne~GB of weights and \valRoofKvKb~kB per context token. The intensity $\mathrm{AI}(n_c)=W_{\mathrm{dec}}(n_c)/Q_{\mathrm{dec}}(n_c)$ equals one at an empty context and rises toward $n_{\mathrm{q}}/n_{\mathrm{kv}}$ as the context grows. In the difference $W_{\mathrm{dec}}-(n_{\mathrm{q}}/n_{\mathrm{kv}})\,Q_{\mathrm{dec}}$, the terms in $n_c$ cancel and $2N_{\mathrm{w}}(1-n_{\mathrm{q}}/n_{\mathrm{kv}})$ remains, and division by $Q_{\mathrm{dec}}$ gives
+\[
+\mathrm{AI}(n_c)=\frac{n_{\mathrm{q}}}{n_{\mathrm{kv}}}-\Bigl(\frac{n_{\mathrm{q}}}{n_{\mathrm{kv}}}-1\Bigr)\frac{2N_{\mathrm{w}}}{Q_{\mathrm{dec}}(n_c)},
+\]
+where $n_{\mathrm{q}}>n_{\mathrm{kv}}$ and $Q_{\mathrm{dec}}$ starts at $2N_{\mathrm{w}}$ and grows with $n_c$ without bound. Over the \valRoofDecWindows{} decode windows of the baseline run on the test cases, the intensity lies between \valRoofDecAiMin{} and \valRoofDecAiMax{} FLOP/byte, with a median of \valRoofDecAiMed. The attainable rate
+\begin{equation}
+P(n_c)=\min\bigl\{P_{\mathrm{peak}},\ \mathrm{BW}_{\mathrm{peak}}\,\mathrm{AI}(n_c)\bigr\},
+\label{eq:app-roofline}
+\end{equation}
+with the peak BF16 rate $P_{\mathrm{peak}}=\valRoofPeakBfSixteen$~TFLOP/s and the peak bandwidth $\mathrm{BW}_{\mathrm{peak}}=\valRoofPeakBw$~GB/s of the A100~\cite{nvidia2021a100}, has its ridge at $P_{\mathrm{peak}}/\mathrm{BW}_{\mathrm{peak}}=\valRoofRidge$ FLOP/byte. The intensity stays below $n_{\mathrm{q}}/n_{\mathrm{kv}}=\valCfgHeads/\valCfgKvHeads$, which lies below the ridge, so the bandwidth term binds at every context, and one request decodes at most
+\begin{equation}
+r^{*}_{\mathrm{dec}}(n_c)=\frac{P(n_c)}{W_{\mathrm{dec}}(n_c)}=\frac{\mathrm{BW}_{\mathrm{peak}}}{Q_{\mathrm{dec}}(n_c)}
+\label{eq:app-tokens}
+\end{equation}
+tokens per second, \valRoofTpsBoundZero{} at an empty context and \valRoofTpsBoundMed{} at the median context of \valRoofDecCtxMedText{} tokens. The bound follows from the duration $1/r_{\mathrm{dec}}$ of one step at rate $r_{\mathrm{dec}}$, which lasts at least as long as its operations take at the peak compute rate and as its memory traffic takes at the peak bandwidth,
+\[
+\begin{aligned}
+\frac{1}{r_{\mathrm{dec}}}&\ge\max\Bigl\{\frac{W_{\mathrm{dec}}}{P_{\mathrm{peak}}},\,\frac{Q_{\mathrm{dec}}}{\mathrm{BW}_{\mathrm{peak}}}\Bigr\},\\
+r_{\mathrm{dec}}&\le\min\Bigl\{\frac{P_{\mathrm{peak}}}{W_{\mathrm{dec}}},\,\frac{\mathrm{BW}_{\mathrm{peak}}}{Q_{\mathrm{dec}}}\Bigr\}\\
+&=\frac{\min\{P_{\mathrm{peak}},\,\mathrm{BW}_{\mathrm{peak}}\,\mathrm{AI}\}}{W_{\mathrm{dec}}}=\frac{P}{W_{\mathrm{dec}}},
+\end{aligned}
+\]
+where the last line takes out the factor $1/W_{\mathrm{dec}}$ with $\mathrm{AI}=W_{\mathrm{dec}}/Q_{\mathrm{dec}}$. The measured median is \valRoofDecTpsMedTwoD{} tokens per second. In every window, the measured rate $r_{\mathrm{dec}}$ over the bound $r^{*}_{\mathrm{dec}}(n_c)$ equals the decode traffic $r_{\mathrm{dec}}\,Q_{\mathrm{dec}}(n_c)$ over the peak bandwidth. The median of this traffic, \valRoofDecGbsMed~GB/s, is \valRoofDecBwPct\% of the peak bandwidth, whereas the median arithmetic rate, \valRoofDecTflopsMed~TFLOP/s, is \valRoofDecFlopPct\% of the peak compute. The seconds per token rise linearly with the context, with an intercept of \valRoofDecMsZero~ms and a slope of \valRoofDecMsPerK~ms per thousand context tokens at a coefficient of determination of \valRoofDecFitRTwo. Equation~\eqref{eq:app-intensity} gives $2N_{\mathrm{w}}/\mathrm{BW}_{\mathrm{peak}}=\valRoofMsZeroBound$~ms and $4\,n_{\mathrm{lay}}\,n_{\mathrm{kv}}\,d_{\mathrm{head}}/\mathrm{BW}_{\mathrm{peak}}=\valRoofMsPerKBound$~ms per thousand context tokens, the constant and the coefficient of $n_c$ in $1/r^{*}_{\mathrm{dec}}(n_c)$. Decoding takes \valRoofDecShare\% of the model time of a baseline episode, so the model stage is bound by the memory bandwidth and not by compute.

@@ -1,0 +1,76 @@
+\section{The \method{} Agent}
+\label{app:agent}
+Fig.~\ref{fig:agent} shows the \method{} MCP and the \method{} agent, and Fig.~\ref{fig:app-loop} gives the planning loop of Section~\ref{sec:agent}. The agent sends to the environment only the calls that the steps of a plan name.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_agent_v7j.pdf}
+\caption{The \method{} MCP and the \method{} agent. The calls on the asset are colored by kind as in the key of Fig.~\ref{fig:method}. A green check marks a step whose outcome does not deviate from its prediction, the red cross marks the reading that refutes the repair, and the dashed arrow marks the replanning. The inset shows the plans of the \method{} MCP with the price and the predicted probability of recovery of each. The rank of a plan is that of the most probable combination with its set of faulty components. The bars are schematic.}
+\label{fig:agent}
+\end{figure*}
+
+\begin{figure}[t]
+\footnotesize
+\begin{algorithmic}[1]
+\WHILE{the episode is not over}
+\IF{the asset profile and the failure modes are read and no differential diagnosis is in the working memory}
+\STATE ask the model for the differential diagnosis
+\ENDIF
+\IF{the \method{} MCP is on, the asset profile is read, and the evidence or the clock has moved since the last ranking}
+\STATE rank with the \method{} MCP and show the ranking and its advice in the working memory
+\ENDIF
+\STATE ask the model for a plan, each step a tool call with its predicted observation
+\STATE cut the plan at its first step that the plan check refuses or that does not parse
+\STATE run the steps before the cut in order until an outcome deviates from its prediction
+\IF{the turn made no call that the environment counts}
+\STATE take one step of the step limit without a call
+\ENDIF
+\ENDWHILE
+\IF{no finish has written the closing summary}
+\STATE ask the model for the closing summary
+\ENDIF
+\end{algorithmic}
+\caption{Planning loop of the \method{} agent. The working memory holds the evidence, the advice, and the deviations that the model reads in every planning turn.}
+\label{fig:app-loop}
+\end{figure}
+
+\subsection{Requests to the Model}
+Besides its plans, the model writes two texts that no step of a plan holds. The differential diagnosis lists, for every component that could be faulty, the channels that the failure modes of the component would move outside their normal ranges, with the identifiers of these failure modes. The differential carries no probability, since the belief stays in the \method{} MCP. The working memory shows it in every later turn, where a read step can predict the channels that it names. A differential that does not parse is asked for again in the next planning turn with the parse error quoted. The closing summary states the writes of the episode and their verdicts.
+
+\subsection{Calls of the Agent to the \method{} MCP}
+\label{app:agent-server}
+The agent calls the \method{} MCP outside the plans of the model, so every planning turn and every write read the belief of the current evidence without a model request for the call. It ranks after every batch of reads and after a refuted repair. It also ranks whenever the ranking is out of date at the start of a planning turn or before a diagnosis, a declaration, a verification, or an order that needs the current belief. It estimates the effect of an order that no repair plan of the ranking covers. A ranking and an estimate replay the evidence of the episode once, and a verification replays it with and without the readings after the repair, which gives the replays that Equation~\eqref{eq:steps} counts. A verification of an order created later than its estimate assumed first predicts again from a replay up to the earlier cycle of the estimate. The count leaves this replay out, since it breaks the order of the cycles that the count assumes, and no episode of the paired runs on the test cases contains one.
+
+\subsection{Predicted Observations}
+What a step predicts depends on its kind and on whether the \method{} MCP is on. With the \method{} MCP, a read step names a candidate of the ranking and predicts that its set of faulty components leads the ranking after the reading. The mass of a set sums the posterior over every combination with that set of faulty components. The step can also predict a least mass of that set and a largest effective number of candidates $N(b)=e^{H(b)}$, where $H(b)$ is the Shannon entropy of the belief in nats, so that $N(b)$ equals $n$ for a belief uniform over $n$ combinations. With or without the \method{} MCP, a read step can predict channels outside their normal ranges. A diagnosis predicts the combination on top of the ranking, an order predicts a probability of recovery, and a wait excludes the alarms or the events that the step names.
+
+Consecutive read steps form one batch. The agent makes their readings one after another and ranks once after the batch, so a batch costs one replay of the evidence rather than one per read. It verifies every repair that these readings can verify and then judges each prediction of the batch against that ranking. Besides another set of faulty components on top, a read step deviates when the mass falls below its prediction or $N(b)$ rises above its prediction by more than a declared tolerance. It also deviates when a channel predicted outside its normal range lies inside it, or when the reading releases no new cycle. A diagnosis deviates when another combination than the predicted one is on top. An order deviates when the \method{} MCP predicts a probability of recovery below that of the step by more than the tolerance. A wait deviates when an alarm or an event arrives that the step excludes. Every step also deviates when its call is refused, the state of the episode forbids it, or a verification refutes a repair. With the \method{} MCP, a repair is refuted when the reading after its last close is inconsistent with its prediction by the check of Appendix~\ref{app:server-check}. Without the \method{} MCP, which predicts no reading, a repair is refuted when that reading shows a channel outside its normal range.
+
+\subsection{Plan Check}
+\label{app:agent-check}
+The plan check refuses before any call what the environment would refuse because the environment counts a refused call against the step limit. For a plan with the steps $a_1,\dots,a_n$, it requires
+\begin{equation}
+\begin{aligned}
+\sum_{i=1}^{n}\pi(a_i)&\le B_t,\qquad n_a\le n_t,\\
+t+\sum_{i=1}^{n}d(a_i)&<t_{\max},
+\end{aligned}
+\label{eq:planfit}
+\end{equation}
+where $\pi(a_i)$ and $d(a_i)$ are the price and the duration of step $i$, $n_a$ counts the calls of the plan to the environment, and $B_t$ and $n_t$ are the budget and the calls left at cycle $t$. Here the price $\pi(a_i)$ of an order that opens a visit includes the visit charge, and the duration $d(a_i)$ of a wait is the number of cycles that the step names. The inequality on the cycles is strict because the environment ends an episode at the horizon before a finish can run. The check also refuses an order before a diagnosis or a declaration, an order on a component that neither the standing diagnosis nor the candidate of the plan holds faulty, and a finish before a verification that still fits these limits. It requires a reading before the diagnosis and refuses a second diagnosis or declaration. A declaration must cite a reading. An order must name a component without an open order and without an earlier order in the plan. The standing diagnosis supports an order only on a component without an earlier order that closed with no later refutation. The candidate that the plan follows supports an order only after a declaration or a newer reading, and only when it holds the component faulty at the current cycle. A finish must follow the close of every order whenever a wait or a reading can reach the close and completing the repair by the rule of Appendix~\ref{app:agent-complete} fits these limits. The reasons of a refusal go to the next planning turn. A turn without a call that the environment counts takes one step of the step limit, so the step limit also bounds the refusals.
+
+\subsection{Completing a Repair}
+\label{app:agent-complete}
+The plan check, the reserve of the advice (Appendix~\ref{app:server-advice}), and the check before a finish read one public rule for what completing a repair still needs from a state at cycle $t$, so the agent and the \method{} MCP derive what they keep back from one rule. Let $O$ be the orders created at $t$, $t^{\mathrm{cl}}$ the last close of the open visits by Equation~\eqref{eq:app-visit} and of the closed repairs that no reading has verified, and $g^{\star}$ the cheapest sensor group whose reading verifies these repairs. The first cycle $t^{\star}$ at which a reading verifies is $t^{\mathrm{cl}}+1$ on a configuration whose reads serve the recorded cycles before the clock and $t^{\mathrm{cl}}$ otherwise. On a configuration whose clock runs and that serves the wait, the rule returns the price $\pi_{\mathrm{need}}$, the calls $n_{\mathrm{need}}$, and the cycles $d_{\mathrm{need}}$ that completing the repair takes,
+\begin{equation}
+\begin{aligned}
+\pi_{\mathrm{need}}={}&\sum_{c\in O}\pi_{\mathrm{order}}(c)+\pi(g^{\star})\\
+&+\pi_{\mathrm{visit}}\,\mathbf{1}[O\text{ opens a visit}],\\
+n_{\mathrm{need}}={}&\mathbf{1}[\text{no commitment yet}]+\lvert O\rvert+n_{\mathrm{wait}}+2,\\
+d_{\mathrm{need}}={}&\max(0,\,t^{\star}-t)+d(g^{\star}),
+\end{aligned}
+\label{eq:app-complete}
+\end{equation}
+where $\pi_{\mathrm{order}}(c)=\pi_{\mathrm{part}}(c)+\pi_{\mathrm{repair}}$ is the price of a standard order, the commitment is the diagnosis or the declaration, and the two closing calls are the verifying reading and the finish. The wait from $t$ to $t^{\star}$ takes $n_{\mathrm{wait}}$ calls, one for every public event (Appendix~\ref{app:env-base}) of the visits strictly between $t$ and $t^{\star}$ and one that reaches $t^{\star}$, and none when $t^{\star}\le t$. On a configuration without a clock, a wait, or a reading that can verify, the rule drops or replaces the calls, the cycles, and the price that the configuration does not provide. Where no order is open and no repair awaits verification, the rule returns the finish alone, after the commitment when none exists yet. The rule cannot foresee an alarm or a failure that ends a wait early.
+
+\subsection{Working Memory}
+The working memory is rendered in the order of how often a part changes, so that two planning requests of one episode share a long prefix, which the prefix cache of the serving engine computes once~\cite{zheng2024sglang}. The prices, the terms of the work orders, the maintenance history, and the failure modes come first, since they hold for the whole episode. The evidence, which only grows at its end, follows, and the status, which changes every turn, comes last. With the \method{} MCP, the agent collapses the rows of evidence that a ranking has absorbed into summary rows after every executed step, since the belief already holds them. It asks the model for a summary of its earlier turns only when the next planning request passes a declared share of the served context, which keeps the request within the context of the model.

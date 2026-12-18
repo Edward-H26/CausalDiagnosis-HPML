@@ -3,16 +3,17 @@
     python scripts/rebuild_results.py
 
 results/values.csv: a row whose source is a table of results/ is computed again from that table, and a row whose source is a formula
-from the rows that the formula names. Every other row holds a measurement that this repository records only as the number itself, so it
-keeps its value, and the script prints it with its source. On unchanged tables the new file equals the old one.
+from the rows that the formula names. Every other row holds a value that no table of results/ holds, so it keeps its value, and the
+script prints it with its source. On unchanged tables the new file equals the old one.
 
 results/figures/: baseline_profile.png and server_before_after.png, drawn from the same tables, values.csv, and one trace."""
 import csv
 import json
 import re
 import sys
+from math import fsum
 from pathlib import Path
-from statistics import fmean
+from statistics import fmean, median
 
 import matplotlib
 
@@ -22,10 +23,10 @@ import numpy as np
 
 RESULTS = Path(__file__).resolve().parent.parent / "results"
 TRACE = RESULTS / "traces" / "test_case_68.json"
-# the percentile bootstrap of the report over the paired test cases
+# the percentile bootstrap of the report over paired cases
 RESAMPLES, SEED, LEVEL = 10_000, 0, 0.95
 
-# red: the GPU waits for the diagnosis server, blue: the language model and the changed server, gray: the rest and the baseline server
+# red: the GPU waits for the CausalDiagnosis MCP, blue: the language model and the changed server, gray: the rest and the baseline server
 RED, BLUE, GRAY, LIGHT, BEFORE, INK, MUTED = "#DA1E28", "#0F62FE", "#8D8D8D", "#C6C6C6", "#A8A8A8", "#161616", "#525252"
 ERROR_BAR = {"ecolor": INK, "elinewidth": 1.2, "capsize": 4}
 
@@ -46,7 +47,7 @@ def cut(before, after):
 
 
 def cut_interval(before, after):
-    """Both ends of the bootstrap interval of the cut between two means. One draw of the test cases serves both versions."""
+    """Both ends of the bootstrap interval of the cut between two means. One draw of the cases serves both versions."""
     draws = np.random.default_rng(SEED).integers(0, len(before), size=(RESAMPLES, len(before)))
     tail = (1 - LEVEL) / 2 * 100
     return np.percentile(cut(before[draws].mean(axis=1), after[draws].mean(axis=1)), [tail, 100 - tail])
@@ -94,7 +95,6 @@ def values_from_tables():
         values[f"HEAD_{key}_AFTER"] = after.mean()
         values[f"HEAD_{key}_CUT"] = cut(before.mean(), after.mean())
         values[f"HEAD_{key}_CUT_LO"], values[f"HEAD_{key}_CUT_HI"] = cut_interval(before, after)
-    values["CI_LEVEL"] = 100 * LEVEL
     for side, rows in (("BEFORE", baseline), ("AFTER", optimized)):
         for key, name in (("LLM", "model_s"), ("START", "server_starts_s"), ("GPU_BUSY", "gpu_busy_percent")):
             values[f"PAIR_{key}_{side}"] = fmean(column(rows, name))
@@ -102,6 +102,7 @@ def values_from_tables():
     differ = [b["case"] for b, o in zip(baseline, optimized) if (b["model_requests"], b["input_tokens"]) != (o["model_requests"], o["input_tokens"])]
     values["HEAD_EP_SAME"] = len(baseline) - len(differ)
     before, after = (column([r for r in rows if r["case"] not in differ], "total_s") for rows in (baseline, optimized))
+    values["PAIR_SAME_EP_BEFORE"], values["PAIR_SAME_EP_AFTER"] = before.mean(), after.mean()
     values["SENS_EP_CUT"] = cut(before.mean(), after.mean())
     values["SENS_EP_CUT_LO"], values["SENS_EP_CUT_HI"] = cut_interval(before, after)
     values["HEAD_EP_DIFF_STARTS"] = " and ".join(differ)
@@ -115,6 +116,24 @@ def values_from_tables():
             values[f"PAIR_{key}_RIGHT_{side}"] = int(sum(column(outcomes, f"{version}_{check}_right")))
     calls = table("test_cases_server_calls.csv")
     values["PAIR_CALL1_BEFORE"], values["PAIR_CALLN_BEFORE"] = fmean(column(calls, "first_call_s")), fmean(column(calls, "last_call_s"))
+    jobs = {r["version"]: r for r in table("test_cases_jobs.csv")}
+    for side, version, rows in (("BEFORE", "Baseline", baseline), ("AFTER", "Optimized", optimized)):
+        job = jobs[version]
+        values[f"PAIR_OUT_TPS_{side}"] = fmean(column(rows, "output_tokens_per_second"))
+        values[f"PAIR_EP_PER_GPU_HOUR_{side}"] = 3600 * int(job["episodes_in_window"]) / int(job["window_s"])
+        values[f"PAIR_GPU_MEM_GB_{side}"] = int(job["gpu_memory_max_mib"]) / 1024
+        values[f"TEST_EP_MEDIAN_{side}"] = median(column(rows, "total_s"))
+        values[f"TEST_JOB_HOURS_{side}"] = int(job["job_s"]) / 3600
+        values[f"TEST_EPISODES_HOURS_{side}"] = fsum(column(rows, "total_s")) / 3600
+    sensor_model = table("sensor_model_timing.csv")
+    without, with_change = column(sensor_model, "without_change_s"), column(sensor_model, "with_change_s")
+    values["ABL_MODEL_ONCE_N"] = len(sensor_model)
+    values["ABL_MODEL_ONCE_CUT"] = cut(without.mean(), with_change.mean())
+    values["ABL_MODEL_ONCE_CUT_LO"], values["ABL_MODEL_ONCE_CUT_HI"] = cut_interval(without, with_change)
+    no_mcp = table("no_mcp_outcomes.csv")
+    for key, setting in (("MCP", "with the CausalDiagnosis MCP"), ("HINT", "without it, reference table and classifier hint")):
+        passed = column(no_mcp, "passed", setting=setting)
+        values[f"AZ_{key}_N"], values[f"AZ_{key}_PASS"] = len(passed), int(sum(passed))
 
     values["ASYNC_MAX_S"] = max(column(table("async_first_ranking.csv"), "first_ranking_s"))
     one_worker, *pool = [(int(r["threads"]), fmean((float(r["run_1_s"]), float(r["run_2_s"])))) for r in table("several_cores_timing.csv")]
@@ -149,7 +168,7 @@ def rebuild_values():
         out.writeheader()
         out.writerows(rows)
     print(f"values.csv: {len(rows) - len(kept)} of {len(rows)} values computed again, {len(changed)} changed", *changed, sep="\n  ")
-    print(f"{len(kept)} values kept as recorded, because no table of results/ holds them:")
+    print(f"{len(kept)} values kept as recorded, since no table of results/ holds them:")
     print(*(f"  {r['name']} {r['value']}: {r['source']}" for r in kept), sep="\n")
     return {r["name"]: r for r in rows}
 
@@ -166,7 +185,7 @@ def baseline_profile():
     trace = json.loads(TRACE.read_text(encoding="utf-8"))
     episode = next(v for v in trace["versions"] if v["version"] == "Baseline")
     total, server, model, starts = (column(episodes, name) for name in ("total_s", "diagnosis_server_s", "model_s", "server_starts_s"))
-    stages = [("diagnosis server on the CPU\n(CausalDiagnosis MCP)", server, RED, "diagnosis"),
+    stages = [("CausalDiagnosis MCP\non the CPU", server, RED, "diagnosis"),
               ("language model on the GPU", model, BLUE, "model"),
               ("starts of the tool servers", starts, GRAY, "server_start"),
               ("agent steps and other tools", total - server - model - starts, LIGHT, None)]
@@ -191,17 +210,17 @@ def baseline_profile():
     one.tick_params(axis="y", length=0)
     heading(mean, "Mean Baseline episode", f"{len(episodes)} test cases, {total.mean():.0f} s per episode")
     heading(one, f"One of these episodes over time, test case {trace['case']}",
-            f"{episode['episode_seconds']:.0f} s, the model and the diagnosis server take turns")
+            f"{episode['episode_seconds']:.0f} s, the model and the CausalDiagnosis MCP take turns")
     fig.savefig(RESULTS / "figures" / "baseline_profile.png")
 
 
 def server_before_after(rows):
-    """The scripted episodes before and after the first two changes of the diagnosis server: its seconds and the bytes that it copies."""
+    """The scripted episodes before and after the first two changes of the CausalDiagnosis MCP: its seconds and the bytes that it copies."""
     runs = table("server_timing_runs.csv")
     seconds = "total seconds, mean and standard deviation"
-    panels = [("SRV12", "Server time", f"{rows['N_SCRIPTED']['shown']} scripted episodes with deterioration, 2 runs", "s", seconds, "deterioration"),
+    panels = [("SRV12", "CausalDiagnosis MCP time", f"{rows['N_SCRIPTED']['shown']} scripted episodes with deterioration, 2 runs", "s", seconds, "deterioration"),
               ("GB", "Array data copied", "the same episodes, one count", "GB", "gigabytes", None),
-              ("NW", "Server time", f"{rows['N_NOWEAR']['shown']} scripted episodes without deterioration, 2 runs", "s", seconds, "no deterioration")]
+              ("NW", "CausalDiagnosis MCP time", f"{rows['N_NOWEAR']['shown']} scripted episodes without deterioration, 2 runs", "s", seconds, "no deterioration")]
     fig, axes = plt.subplots(1, len(panels), figsize=(12, 4.3), layout="constrained")
     for ax, (key, title, episodes, unit, ylabel, setting) in zip(axes, panels):
         for x, (side, server, color) in enumerate((("B", "baseline", BEFORE), ("O", "optimized", BLUE))):
@@ -210,7 +229,7 @@ def server_before_after(rows):
             sd = column(runs, "server_s", setting=setting, server=server).std(ddof=1) if setting else 0
             ax.bar(x, height, width=0.56, color=color, yerr=sd or None, error_kw=ERROR_BAR)
             ax.annotate(f"{row['shown']} {unit}", (x, height + sd), xytext=(0, 5), textcoords="offset points", ha="center", fontweight="bold")
-        ax.set_xticks([0, 1], ["baseline server", "with the first\ntwo changes"])
+        ax.set_xticks([0, 1], ["baseline", "with the first\ntwo changes"])
         ax.set(xlim=(-0.6, 1.6), ylabel=ylabel)
         ax.margins(y=0.14)
         heading(ax, f"{title}, {rows[f'{key}_CUT']['shown']}% less", episodes)

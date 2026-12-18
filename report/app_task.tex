@@ -1,0 +1,18 @@
+\section{Data and Task}
+\label{app:task}
+
+\subsection{Rig and Data}
+\label{app:task-data}
+Each component of the rig~\cite{helwig2015condition,helwig2015uci} takes the recorded levels listed from healthy to worst, the cooler (\valAppLevelsCooler), the valve (\valAppLevelsValve), the pump (\valAppLevelsPump), and the accumulator (\valAppLevelsAcc). A reading covers one of the nested sensor groups, which hold \valAppChTOne{}, \valAppChTTwo{}, and \valAppChTThree{} channels. The asset profile states the normal range of every channel mean, from its smallest to its largest value over the stable cycles of the healthy combination, so a range comes from the recordings and never from a label.
+
+\subsection{Cases}
+\label{app:task-cases}
+A seed fixes the initial combination, the entry offset, the maintenance history, and the draws that decide the random level drops (Appendix~\ref{app:env-failure}). Therefore, an episode is determined by its seed, the actions of the agent, and the cycles at which the agent takes them. A test case has \valAppFaultMin{} or \valAppFaultMax{} faulty components. A practice case, used during development, is a recorded combination outside the test set with three or four faulty components. In an order that a fixed seed shuffles, the sample of the test cases takes first the cases that add a faulty level that no earlier case holds.
+
+\subsection{Task}
+\label{app:task-task}
+The task description reports that the performance monitor flagged the unit. It asks which condition level each component is at and which work orders restore the unit within the budget and the horizon. The agent reads telemetry, failure modes, and work orders through the iot, fmsr, and wo servers of AssetOpsBench~\cite{patel2026assetopsbench,ibm2026assetopsbenchcode}. It creates work orders on the wo server. A task server adds the asset profile, the two time tools, the repair manual, a summary of the changes since a given cycle, the diagnosis, the declaration of insufficient evidence, and the finish. The diagnosis, the declaration, the work orders, and the finish are the writes of an episode, and every other call is a read. The environment accepts one diagnosis or one declaration per episode. It refuses a work order before either, so every repair follows an answer that the verifier scores. It also refuses an order on a component that already has an open order. Every diagnosis, declaration, and work order cites evidence identifiers of released items, which are telemetry values, work orders, failure modes, alarms, and predictions of the \method{} MCP. A declaration must cite at least one reading. The verifier checks these citations for the provenance term of Equation~\eqref{eq:reward}.
+
+\subsection{Instruction Levels}
+\label{app:task-levels}
+The task description has instruction levels, and each level adds only public information to the level below. The lowest level states the asset, the objective, the scoring of a diagnosis at the cycle of its write, and the loop of the readings, and it leaves the rules to the asset profile. The middle level adds the rules of every layer that is on and the legal value of every tool parameter, since the planner, the argument filler, and the summarizer of the Plan-Execute runner of AssetOpsBench~\cite{ibm2026assetopsbenchcode} all read the task description. The highest level adds a procedure. No sentence of the task description depends on the seed, and every run records the version of its wording. The test cases use the middle level, and the practice cases that both versions play in Appendix~\ref{app:practice} use the highest, so the two sets have different cases and different instructions.
