@@ -441,11 +441,9 @@ The file `report/values.json` holds the values behind `report/numbers.tex` in on
 **Did your team use any AI tool in this project?**
 
 - [ ] No, we did not use any AI tool.
-- [ ] Yes, as described below.
+- [x] Yes, as described below.
 
-| Tool | What we used it for | Files or sections affected | How we checked the result |
-| --- | --- | --- | --- |
-| [tool] | [what it was used for] | [files or sections] | [how the result was checked] |
+For AI-use disclosure, we utilized Claude Code as debugging assistant through questions to debug environment setup and errors that prevent the code from running. We also used it to improve the grammar and clarity of text that we have already drafted ourselves where the ideas and the conclusions remain our own. It is used on the set up and documentation. We ran the code and confirmed the output matched expectations as well as all the generated results. The tool has no share links and we used it as described above.  By submitting this assignment, we confirm that the analysis, interpretations, and conclusions are my own, and that all AI assistance is disclosed above, including links to every AI conversation used.
 
 By submitting, the team confirms that the analysis, interpretations, and conclusions are our own and that all AI assistance is disclosed above.
 
