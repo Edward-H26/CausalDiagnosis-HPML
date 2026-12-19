@@ -95,7 +95,7 @@ AssetOpsBench~\cite{patel2026assetopsbench} provides scenarios on real industria
 
 We propose five optional layers that bring the conditions of real maintenance into the environment. They add prices, a real-time clock, action durations with production loss, repair rules, and deterioration with failure. The layers switch on one at a time, so an experiment can attribute a change of the score to the layer that it adds.
 
-These conditions are difficult for an LLM agent that reads the sensors on its own since the agent has to infer a hidden fault from noisy readings, predict the effect of a repair before it is made, and decide before the fault grows worse. To address these issues, we develop the \method{} MCP that performs causal inference on the released readings to rank root causes and predict the outcome of each repair, and the \method{} agent that plans its readings and repairs on these predictions and checks each repair against them. The \method{} MCP can serve any agent through the Model Context Protocol (MCP).
+These conditions are difficult for an LLM agent that reads the sensors on its own since the agent has to infer a hidden fault from noisy readings, predict the effect of a repair before it is made, and decide before the fault grows worse. To address these issues, we develop the \method{} MCP that performs causal inference on the released readings to rank root causes and predict the outcome of each repair, and the \method{} agent that plans its readings and repairs on these predictions and checks each repair against them.
 
 \section{Literature Review}
 
