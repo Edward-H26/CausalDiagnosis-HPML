@@ -1,13 +1,6 @@
 \section{The \method{} Agent}
 \label{app:agent}
-Fig.~\ref{fig:agent} shows the \method{} MCP and the \method{} agent, and Fig.~\ref{fig:app-loop} gives the planning loop of Section~\ref{sec:agent}. The agent sends to the environment only the calls that the steps of a plan name.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figs/fig_agent_v7j.pdf}
-\caption{The \method{} MCP and the \method{} agent. The calls on the asset are colored by kind as in the key of Fig.~\ref{fig:method}. A green check marks a step whose outcome does not deviate from its prediction, the red cross marks the reading that refutes the repair, and the dashed arrow marks the replanning. The inset shows the plans of the \method{} MCP with the price and the predicted probability of recovery of each. The rank of a plan is that of the most probable combination with its set of faulty components. The bars are schematic.}
-\label{fig:agent}
-\end{figure*}
+Fig.~\ref{fig:app-loop} gives the planning loop of Section~\ref{sec:agent}. The agent sends to the environment only the calls that the steps of a plan name. In Fig.~\ref{fig:agent}, the rank of a plan is that of the most probable combination with its set of faulty components.
 
 \begin{figure}[t]
 \footnotesize

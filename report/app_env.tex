@@ -5,11 +5,16 @@
 \label{app:env-base}
 The base configuration fixes the state, the readings, and the limits that every layer keeps. The levels of component $j$ form the set $L_j$ (Appendix~\ref{app:task-data}), so the combinations form the set $\mathcal{S}=\prod_{j\in J}L_j$ of \valAppCombos{} elements. The healthy combination $h_0$ holds every component $j$ at its healthy level $h_{0j}$. A call that reaches the environment is a counted call, whether the environment executes or refuses it. A call to the \method{} MCP is not counted and changes no state of the asset. On the base configuration, a work order completes inside its call. Besides the finish of the agent and a failure, an episode ends at the first of its limits, which are the step limit of \valAppMaxSteps{} steps with refused calls included, the horizon of $t_{\max}=\valAppHorizon$ cycles, the budget of Appendix~\ref{app:env-prices}, and the wall-clock limit of \valAppWallS~s that the driver sets for the agent. Both versions of Section~\ref{sec:beforeafter} play all five layers with the declared values of this appendix.
 
-Equation~\eqref{eq:reading} maps every cycle of an episode to a recorded cycle. The length $2V$ is that of the shortest stable block of the rig, so the length of a block reveals no combination. On the rig, $V=\valAppSegment$. A seed fixes the hidden entry offset $\zeta\in\{0,\dots,2V-1\}$, which holds for every combination of the episode and keeps the agent from locating a cycle by its position in the block. The history before cycle zero, which the AssetOpsBench servers serve, holds the $V$ recorded cycles
+Every reading is a recorded cycle of the current combination. A read of the sensor group $I$ at cycle $t$ returns
+\begin{equation}
+y_t=\phi_I\bigl(\mathrm{rec}_{h_t}[(\zeta+V+(\kappa\bmod V))\bmod 2V]\bigr),
+\label{eq:reading}
+\end{equation}
+where $\mathrm{rec}_h$ holds the first $2V$ cycles of the stable recorded block of combination $h$, and $\phi_I$ returns the mean and the standard deviation of every channel of $I$. The $V$ cycles from the hidden entry offset $\zeta$ form the history before the episode, the episode plays the other $V$ cycles in a loop, and $\kappa$ counts the cycles that the rig has played in $h_t$. The length $2V$ is that of the shortest stable block of the rig, so the length of a block reveals no combination. On the rig, $V=\valAppSegment$. A seed fixes the hidden entry offset $\zeta\in\{0,\dots,2V-1\}$, which holds for every combination of the episode and keeps the agent from locating a cycle by its position in the block. The history before cycle zero, which the AssetOpsBench servers serve, holds the $V$ recorded cycles
 \[
 \mathrm{rec}_{h^{\mathrm{start}}}\bigl[(\zeta+k)\bmod 2V\bigr],\qquad k=0,\dots,V-1,
 \]
-of the initial combination $h^{\mathrm{start}}$. Therefore, the history and the episode read disjoint halves of a block. The rig plays one recorded cycle in every cycle that the clock runs, except while a repair stops it, and the counter $\kappa$ allows a returning combination to resume where it stopped. The readings of one combination repeat every $V$ cycles, which the task description states.
+of the initial combination $h^{\mathrm{start}}$. Therefore, the history and the episode read disjoint halves of a block. The rig plays one recorded cycle, which lasts \valAppCycleS~s, in every cycle that the clock runs, except while a repair stops it, and the counter $\kappa$ allows a returning combination to resume where it stopped. The readings of one combination repeat every $V$ cycles, which the task description states.
 
 At every cycle, the agent and the \method{} MCP hold the same information about the episode. It consists of the public asset profile, the parameters of the rules, and the evidence released up to that cycle, and it holds no draw of the seed. Every answer lists the public events since the previous call, which are the executed and closed work orders, the failures, and the alarms of the sensor groups already read. Level drops, ineffective repairs, and expiries of emergency holds stay hidden. Beyond this information, the driver names the initial combination to the \method{} MCP at its launch. The \method{} MCP uses this name only to leave the recorded block of this combination out of every fit because a fit that had read this block would recognize its readings.
 
@@ -39,7 +44,7 @@ the seconds since the cursor that lie outside the credited set $\mathcal{C}_i$, 
 \end{equation}
 so the processor time of the service is not charged either.
 
-The charged seconds turn into the $\Delta t_i$ cycles of Section~\ref{sec:workload} with the carry
+The charged seconds turn into $\Delta t_i=\lfloor(\vartheta^{\mathrm{rem}}_{i-1}+\vartheta_i)/\Delta_{\mathrm{think}}\rfloor$ cycles with the carry
 \begin{equation}
 \vartheta^{\mathrm{rem}}_i=\vartheta^{\mathrm{rem}}_{i-1}+\vartheta_i-\Delta_{\mathrm{think}}\,\Delta t_i,
 \label{eq:app-clock}
@@ -88,7 +93,12 @@ where $\xi_j(h)$ is $\xi_{\mathrm{healthy}}$ when $h_j=h_{0j}$ and $\xi_{\mathrm
 
 \subsection{Deterioration and Failure}
 \label{app:env-failure}
-Layer 5 changes the rig without the agent and makes a component at its worst level fail, so waiting costs more the longer it lasts. Under the random hazard, every component that is not at its worst level drops one level in a cycle with the probability $q_j$ of Equation~\eqref{eq:drop}, independently of the other components. Therefore, the hazard moves the rig from combination $h$ to $h'$ with probability
+Layer 5 changes the rig without the agent and makes a component at its worst level fail, so waiting costs more the longer it lasts. Under the random hazard, every component that is not at its worst level drops one level in a cycle independently of the other components. The probability of a drop grows with the depth of the degradation,
+\begin{equation}
+q_j(h_j)=\min\bigl\{1,\;q_0\bigl(1+\eta\,\delta_j(h_j)\bigr)\bigr\},
+\label{eq:drop}
+\end{equation}
+where $q_0$ is the base rate, $\delta_j(h_j)$ is the number of levels by which $h_j$ lies below the healthy level, and $\eta$ is the weight of this depth. Therefore, the hazard moves the rig from combination $h$ to $h'$ with probability
 \begin{equation}
 K^{\mathrm{haz}}(h,h')=\prod_{j\in\mathcal{D}}q_j(h_j)\prod_{j\in\mathcal{A}\setminus\mathcal{D}}\bigl(1-q_j(h_j)\bigr),
 \label{eq:app-hazard}
