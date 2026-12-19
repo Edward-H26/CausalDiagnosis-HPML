@@ -57,7 +57,7 @@ Successive calls of one episode replay the same early cycles, which a kept filte
 
 The driver launches a new \method{} MCP for every episode, and its list of kept filters starts empty. Therefore, a kept filter comes from an earlier replay of the same episode, so $t^{\mathrm{res}}_i\le t_{i-1}$ with $t_0=0$. Adding and subtracting $t_{i-1}$ in every term splits the count into a telescoping sum and an excess,
 \begin{equation}
-n^{\mathrm{opt}}_{\mathrm{step}}=t_N+\sum_{i=1}^{N}\bigl(t_{i-1}-t^{\mathrm{res}}_i\bigr),
+n^{\mathrm{opt}}_{\mathrm{step}}=t_N+\sum_{i=1}^{N}\bigl(t_{i-1}-t^{\mathrm{res}}_i\bigr)
 \label{eq:app-replay}
 \end{equation}
 since
@@ -73,7 +73,7 @@ n^{\mathrm{base}}_{\mathrm{step}}=\frac{t_N}{N}\sum_{i=1}^{N}i=\frac{t_N}{N}\cdo
 \]
 which is $(N+1)/2$ times the floor.
 
-A resumed filter holds the arrays of a replay from the prior, which follows by induction over the replays and their cycles. Both start from the same prior, since the third condition fixes the maintenance history that the prior reads and the fourth compares the readings of negative cycles that a replay takes in before its first step. The first three conditions fix the functions that the steps apply, and the fourth makes the evidence of every step equal item by item, so two filters that agree before a step agree after it. A test of the repository compares every array of the two after every call of an episode, and a second test compares the answers of the \method{} MCP with and without kept filters. On the test cases, the duration of a baseline ranking call grows with the cycle of the call, whereas an optimized call that resumes from a kept filter replays only the cycles since that filter (Fig.~\ref{fig:calls}).
+A resumed filter holds the arrays of a replay from the prior, which follows by induction over the replays and their cycles. Both start from the same prior since the third condition fixes the maintenance history that the prior reads and the fourth compares the readings of negative cycles that a replay takes in before its first step. The first three conditions fix the functions that the steps apply, and the fourth makes the evidence of every step equal item by item, so two filters that agree before a step agree after it. A test of the repository compares every array of the two after every call of an episode, and a second test compares the answers of the \method{} MCP with and without kept filters. On the test cases, the duration of a baseline ranking call grows with the cycle of the call, whereas an optimized call that resumes from a kept filter replays only the cycles since that filter (Fig.~\ref{fig:calls}).
 
 \begin{figure}[t]
 \centering
@@ -96,7 +96,7 @@ M^{\mathrm{opt}}&=n_0+Z+R\,n_{\mathrm{feat}}\,n_{\mathrm{end}},\\
 \end{aligned}
 \label{eq:app-copies}
 \end{equation}
-numbers, the ratio holding when some component branches. The three writes of the baseline for component $j$ cover $n^{\mathrm{br}}_j+(n_{j-1}+n^{\mathrm{br}}_j)+n^{\mathrm{mg}}_j$ states, which is the term of $Z$, with $R\,n_{\mathrm{feat}}$ numbers per state. The optimized version writes one index for each of the same states beside the $n_0$ first indices and the gather, and the division of its count by $R\,n_{\mathrm{feat}}\,Z$ gives the ratio. The $n_{\mathrm{end}}$ states that leave the kernel are at most the $n_{j-1}+n^{\mathrm{br}}_j$ states of the concatenation of the last branching component $j$, so the gather writes no more numbers than the baseline writes in that one concatenation. The combinations, labels, memories, and weights of the states are copied in both versions. Both kernels end with equal arrays, since a drop changes no intercept mean and a merge keeps the intercept means of the first of the merged states in both versions. The gigabytes of Appendix~\ref{app:scripted} count the new arrays of intercept means over whole scripted episodes, inside and outside the kernels.
+numbers, the ratio holding when some component branches. The three writes of the baseline for component $j$ cover $n^{\mathrm{br}}_j+(n_{j-1}+n^{\mathrm{br}}_j)+n^{\mathrm{mg}}_j$ states, which is the term of $Z$, with $R\,n_{\mathrm{feat}}$ numbers per state. The optimized version writes one index for each of the same states beside the $n_0$ first indices and the gather, and the division of its count by $R\,n_{\mathrm{feat}}\,Z$ gives the ratio. The $n_{\mathrm{end}}$ states that leave the kernel are at most the $n_{j-1}+n^{\mathrm{br}}_j$ states of the concatenation of the last branching component $j$, so the gather writes no more numbers than the baseline writes in that one concatenation. The combinations, labels, memories, and weights of the states are copied in both versions. Both kernels end with equal arrays since a drop changes no intercept mean and a merge keeps the intercept means of the first of the merged states in both versions. The gigabytes of Appendix~\ref{app:scripted} count the new arrays of intercept means over whole scripted episodes, inside and outside the kernels.
 
 \subsection{Sensor Model Built Once}
 \label{app:model-once}

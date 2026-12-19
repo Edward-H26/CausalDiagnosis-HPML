@@ -2,7 +2,7 @@
 %
 \section{Sources of Run-to-Run Variation}
 \label{app:variation}
-Two runs of one case with the same code can play different episodes, and the run records trace the difference to the real-time clock within a session and to the replies of the model across sessions. The comparison of Section~\ref{sec:beforeafter} accounts for both sources, since both versions play in one session, where the replies repeat, and the sensitivity analysis of Appendix~\ref{app:sensitivity} excludes the two cases that the clock separates. The output comparison of Section~\ref{sec:validation} depends on neither source since it sends a fixed sequence of calls, without a model, to the \method{} MCP without and with the first two changes. The verifier is deterministic, so the same event log always yields the same outcome.
+Two runs of one case with the same code can play different episodes, and the run records trace the difference to the real-time clock within a session and to the replies of the model across sessions. The comparison of Section~\ref{sec:beforeafter} accounts for both sources since both versions play in one session, where the replies repeat, and the sensitivity analysis of Appendix~\ref{app:sensitivity} excludes the two cases that the clock separates. The output comparison of Section~\ref{sec:validation} depends on neither source since it sends a fixed sequence of calls, without a model, to the \method{} MCP without and with the first two changes. The verifier is deterministic, so the same event log always yields the same outcome.
 
 \subsection{Real-Time Clock Within a Session}
 \label{app:clock}
